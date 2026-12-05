@@ -17,6 +17,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:e2e": "pnpm build && pnpm --filter @wb/desktop e2e",
+    "screenshots": "pnpm build && pnpm --filter @wb/desktop screenshots",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

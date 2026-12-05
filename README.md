@@ -10,6 +10,8 @@ accounts, no cloud, no AI: everything stays in a folder on your computer.
 > never connects to the internet.) See [Change it with an AI](#change-it-with-an-ai) to adapt it
 > the same way.
 
+![Writing a scene: the binder of chapters and scenes, the manuscript with character and place names underlined, and the codex panel listing everyone in the scene](docs/screenshots/writing.png)
+
 ## Download
 
 Get the Windows installer (`Mundus Scriptus Setup <version>.exe`) from the
@@ -21,6 +23,23 @@ The installer isn't code-signed, so Windows SmartScreen may say it "protected yo
 and settings, including from the app's old name, Worldbuilder.
 
 To build it yourself instead, see [Commands](#commands).
+
+## Screenshots
+
+The world and story shown are a made-up demo.
+
+|                                                                                                                   |                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![Codex of characters shown as cards](docs/screenshots/codex.png)                                                 | ![A character's codex entry with appearance, personality and other fields](docs/screenshots/character.png) |
+| **Codex**: every character, place and faction, with your own types and fields                                     | **Entries**: the full character sheet, linked to places and factions                                       |
+| ![Magic system schools drawn as a graph of opposing and complementary schools](docs/screenshots/magic-system.png) | ![A family tree across three generations](docs/screenshots/family-tree.png)                                |
+| **Magic systems**: schools, sources, spells, rules and a consistency check                                        | **Family trees**: parents, partners and children, drawn as each family's tree                              |
+| ![Technology tree showing which inventions need which](docs/screenshots/technology.png)                           | ![The Tools page listing every worldbuilding tool](docs/screenshots/tools.png)                             |
+| **Technology**: tech trees by era, and who has what                                                               | **Tools**: magic, timelines, economy, governments, settlements, factions and more                          |
+
+![The writing screen in a dark theme](docs/screenshots/writing-dark.png)
+
+**Themes**: light and dark presets, or set every font, size and colour yourself.
 
 ## What it does
 
@@ -123,16 +142,17 @@ newer version of the app changes the database, it first saves a copy of the worl
 
 ## Commands
 
-| Command          | What it does                                       |
-| ---------------- | -------------------------------------------------- |
-| `pnpm install`   | Install dependencies                               |
-| `pnpm dev`       | Run the app with hot reload (Vite + Electron)      |
-| `pnpm test`      | Unit and API tests (Vitest)                        |
-| `pnpm test:e2e`  | Build, then drive the real Electron app end to end |
-| `pnpm typecheck` | Type-check every package                           |
-| `pnpm lint`      | ESLint                                             |
-| `pnpm build`     | Production build into `packages/desktop/dist`      |
-| `pnpm dist`      | Windows installer in `packages/desktop/release`    |
+| Command            | What it does                                                                      |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `pnpm install`     | Install dependencies                                                              |
+| `pnpm dev`         | Run the app with hot reload (Vite + Electron)                                     |
+| `pnpm test`        | Unit and API tests (Vitest)                                                       |
+| `pnpm test:e2e`    | Build, then drive the real Electron app end to end                                |
+| `pnpm screenshots` | Build, then retake the README screenshots in `docs/screenshots` from a demo world |
+| `pnpm typecheck`   | Type-check every package                                                          |
+| `pnpm lint`        | ESLint                                                                            |
+| `pnpm build`       | Production build into `packages/desktop/dist`                                     |
+| `pnpm dist`        | Windows installer in `packages/desktop/release`                                   |
 
 The installer removes any older Mundus Scriptus before installing, wherever it was installed and
 whether it was installed for one user or for everyone (`packages/desktop/build/installer.nsh`

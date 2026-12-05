@@ -4,5 +4,12 @@
     "types": ["node"],
     "lib": ["ES2023", "DOM"]
   },
-  "include": ["src", "e2e", "tsup.config.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "e2e",
+    "screenshots",
+    "tsup.config.ts",
+    "playwright.config.ts",
+    "playwright.screenshots.config.ts"
+  ]
 }

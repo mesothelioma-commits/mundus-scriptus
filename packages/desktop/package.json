@@ -18,7 +18,8 @@
     "start": "electron .",
     "dist": "electron-builder --win",
     "e2e": "playwright test",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "screenshots": "playwright test -c playwright.screenshots.config.ts"
   },
   "build": {
     "appId": "app.mundusscriptus.desktop",
