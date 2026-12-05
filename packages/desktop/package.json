@@ -1,0 +1,59 @@
+{
+  "name": "@wb/desktop",
+  "version": "0.10.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "Mesothelioma-Commits",
+  "homepage": "https://github.com/mesothelioma-commits/mundus-scriptus",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mesothelioma-commits/mundus-scriptus.git"
+  },
+  "description": "Mundus Scriptus: novel writing and worldbuilding",
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k --success last -n ui,app -c blue,green \"pnpm --filter @wb/ui dev\" \"wait-on tcp:5173 && cross-env WB_DEV_SERVER_URL=http://localhost:5173 node scripts/dev.mjs\"",
+    "build": "tsup && node scripts/copy-ui.mjs",
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "build": {
+    "appId": "app.mundusscriptus.desktop",
+    "productName": "Mundus Scriptus",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "include": "build/installer.nsh",
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mundus Scriptus"
+    },
+    "copyright": "Copyright (C) 2026 Mesothelioma-Commits"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@wb/core": "workspace:*",
+    "@wb/server": "workspace:*",
+    "concurrently": "^10.0.7",
+    "cross-env": "^10.1.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "fastify": "^5.12.8",
+    "tsup": "^9.0.0",
+    "wait-on": "^9.5.1"
+  }
+}

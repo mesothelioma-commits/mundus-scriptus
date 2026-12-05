@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Mundus Scriptus: an open book under a compass star, in the atlas palette
+       (verdigris tile, vellum pages, iron-ink map lines, ochre star). -->
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#2d6d66"/>
+  <g transform="translate(0 14)">
+    <path d="M123 96 C100 82 70 78 40 84 V194 C70 188 100 192 123 206 Z" fill="#f0f2ee"/>
+    <path d="M133 96 C156 82 186 78 216 84 V194 C186 188 156 192 133 206 Z" fill="#f0f2ee"/>
+    <!-- a coastline on the left page, lines of writing on the right -->
+    <path d="M58 168 C68 150 82 160 90 142 C96 128 108 132 110 118" fill="none"
+          stroke="#1d2433" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 118 H198 M150 140 H198 M150 162 H184" fill="none"
+          stroke="#1d2433" stroke-width="7" stroke-linecap="round"/>
+    <path d="M128 18 L138 46 L166 56 L138 66 L128 94 L118 66 L90 56 L118 46 Z" fill="#d6aa3a"/>
+  </g>
+</svg>

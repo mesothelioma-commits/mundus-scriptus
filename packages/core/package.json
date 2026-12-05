@@ -1,0 +1,17 @@
+{
+  "name": "@wb/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared": "./src/shared/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,644 @@
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/literata/opsz-italic.css';
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
+/* Optional fonts users can choose in Appearance. Browsers only load a face when it's used. */
+@import '@fontsource-variable/eb-garamond/wght.css';
+@import '@fontsource-variable/eb-garamond/wght-italic.css';
+@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource-variable/source-serif-4/opsz-italic.css';
+@import '@fontsource-variable/inter/opsz.css';
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import 'tailwindcss';
+@import './theme/tokens.css';
+
+/*
+ * Tailwind reads only our tokens. The default palette, fonts, radii and type sizes are
+ * cleared, so a class like `bg-red-500` or `rounded-xl` simply doesn't exist here.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--wb-bg);
+  --color-surface: var(--wb-surface);
+  --color-raised: var(--wb-raised);
+  --color-panel: var(--wb-panel);
+  --color-ink: var(--wb-ink);
+  --color-muted: var(--wb-muted);
+  --color-line: var(--wb-line);
+  --color-line-strong: var(--wb-line-strong);
+  --color-accent: var(--wb-accent);
+  --color-accent-hover: var(--wb-accent-hover);
+  --color-on-accent: var(--wb-on-accent);
+  --color-accent-soft: var(--wb-accent-soft);
+  --color-detect: var(--wb-detect);
+  --color-success: var(--wb-success);
+  --color-warning: var(--wb-warning);
+  --color-danger: var(--wb-danger);
+  --color-focus: var(--wb-focus);
+  --color-transparent: transparent;
+
+  --font-*: initial;
+  --font-ui: var(--wb-font-ui);
+  --font-manuscript: var(--wb-font-manuscript);
+  --font-heading: var(--wb-font-heading);
+
+  --text-*: initial;
+  --text-xs: var(--wb-text-xs);
+  --text-sm: var(--wb-text-sm);
+  --text-base: var(--wb-text-base);
+  --text-md: var(--wb-text-md);
+  --text-lg: var(--wb-text-lg);
+  --text-xl: var(--wb-text-xl);
+  --text-2xl: var(--wb-text-2xl);
+  --text-display: var(--wb-text-display);
+  --text-hero: var(--wb-text-hero);
+  --text-manuscript: var(--wb-ms-size);
+
+  --radius-*: initial;
+  --radius-control: var(--wb-radius-control);
+  --radius-card: var(--wb-radius-card);
+  --radius-panel: var(--wb-radius-panel);
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-pop: var(--wb-shadow-pop);
+
+  /* Every p-*, m-*, gap-*, w-* step scales with the density setting */
+  --spacing: calc(0.25rem * var(--wb-density));
+
+  --width-card: var(--wb-card-width);
+  --width-sidebar: var(--wb-sidebar-width);
+  --width-panel: var(--wb-panel-width);
+  --width-measure: var(--wb-ms-measure);
+}
+
+@layer base {
+  html {
+    font-size: calc(100% * var(--wb-ui-scale));
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--wb-bg);
+    color: var(--wb-ink);
+    font-family: var(--wb-font-ui);
+    font-size: var(--wb-text-base);
+    line-height: var(--wb-leading-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--wb-font-heading);
+    line-height: var(--wb-leading-heading);
+    font-weight: 500;
+  }
+
+  * {
+    border-color: var(--wb-line);
+  }
+
+  ::selection {
+    background: var(--wb-selection);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--wb-line-strong) transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--wb-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Manuscript text: the writing surface the whole app exists for */
+  .prose-manuscript {
+    font-family: var(--wb-font-manuscript);
+    font-size: var(--wb-ms-size);
+    line-height: var(--wb-ms-leading);
+    max-width: var(--wb-ms-measure);
+    font-variant-numeric: oldstyle-nums;
+    hanging-punctuation: first;
+  }
+  .prose-manuscript p {
+    margin: 0 0 var(--wb-ms-paragraph-gap);
+  }
+  .prose-manuscript p + p {
+    text-indent: var(--wb-ms-indent);
+  }
+
+  /* The live editor */
+  .manuscript-editor {
+    outline: none;
+    min-height: 50vh;
+    caret-color: var(--wb-accent);
+  }
+  .manuscript-editor h1,
+  .manuscript-editor h2,
+  .manuscript-editor h3 {
+    margin: 1.4em 0 0.6em;
+    font-family: var(--wb-font-heading);
+  }
+  .manuscript-editor h1 {
+    font-size: 1.6em;
+  }
+  .manuscript-editor h2 {
+    font-size: 1.3em;
+  }
+  .manuscript-editor h3 {
+    font-size: 1.1em;
+  }
+  .manuscript-editor blockquote {
+    margin: 1em 0;
+    padding-left: 1.25em;
+    border-left: 2px solid var(--wb-line-strong);
+    color: var(--wb-muted);
+  }
+  .manuscript-editor blockquote p {
+    text-indent: 0;
+  }
+  .manuscript-editor ul,
+  .manuscript-editor ol {
+    margin: 0.75em 0;
+    padding-left: 1.5em;
+  }
+  .manuscript-editor ul {
+    list-style: disc;
+  }
+  .manuscript-editor ol {
+    list-style: decimal;
+  }
+  .manuscript-editor li p {
+    text-indent: 0;
+  }
+  /* Scene break: a centered asterism instead of a rule */
+  .manuscript-editor hr {
+    border: 0;
+    margin: 1.6em 0;
+    text-align: center;
+    overflow: visible;
+    height: auto;
+  }
+  .manuscript-editor hr::after {
+    content: '⁂';
+    color: var(--wb-muted);
+    font-size: 1.1em;
+  }
+  .manuscript-editor hr.ProseMirror-selectednode::after {
+    color: var(--wb-accent);
+  }
+  /* After a scene break, a new paragraph starts flush, as in print */
+  .manuscript-editor hr + p {
+    text-indent: 0;
+  }
+  /*
+   * The writing page. Its layout (data-layout) is chosen per book; its width (data-width) is
+   * the writer's own preference. Widths are in em of the manuscript text, so a "book page"
+   * holds the same words per line at any text size.
+   */
+  .ms-page {
+    --ms-pad: clamp(1.5rem, 4vw, 4.5rem);
+    --ms-measure: var(--wb-ms-measure);
+    --ms-indent: var(--wb-ms-indent);
+    --ms-gap: var(--wb-ms-paragraph-gap);
+    --ms-align: start;
+    --ms-leading: var(--wb-ms-leading);
+    --ms-font: var(--wb-font-manuscript);
+    font-size: var(--wb-ms-size);
+    width: 100%;
+    margin-inline: auto;
+    padding: 2.5rem var(--ms-pad) 40vh;
+    max-width: calc(var(--ms-measure) + 2 * var(--ms-pad));
+  }
+  .ms-page[data-width='full'] {
+    max-width: none;
+  }
+  .ms-page[data-width='wide'] {
+    --ms-measure: 52em;
+  }
+  .ms-page[data-layout='novel'] {
+    --ms-indent: 1.5em;
+    --ms-gap: 0;
+    --ms-align: justify;
+  }
+  .ms-page[data-layout='manuscript'] {
+    --ms-indent: 2.5em;
+    --ms-gap: 0;
+    --ms-align: left;
+    --ms-leading: 2;
+    --ms-font: 'Times New Roman', Times, var(--wb-font-manuscript);
+  }
+  .ms-page[data-layout='blocks'] {
+    --ms-indent: 0;
+    --ms-gap: 1em;
+    --ms-align: left;
+  }
+  .ms-page .prose-manuscript {
+    max-width: none;
+    font-family: var(--ms-font);
+    line-height: var(--ms-leading);
+  }
+  .ms-page[data-layout='manuscript'] .prose-manuscript {
+    font-variant-numeric: normal;
+  }
+  .ms-page .manuscript-editor p {
+    margin: 0 0 var(--ms-gap);
+    text-align: var(--ms-align);
+    hyphens: auto;
+  }
+  .ms-page .manuscript-editor p + p {
+    text-indent: var(--ms-indent);
+  }
+  /* A chapter's first paragraph, and the first after a heading or break, start flush. */
+  .ms-page .manuscript-editor > p:first-child,
+  .ms-page .manuscript-editor :is(h1, h2, h3, hr, blockquote, ul, ol) + p,
+  .ms-page .manuscript-editor p:is([data-variant='epigraph'], [data-variant='attribution']) + p {
+    text-indent: 0;
+  }
+  .ms-page[data-layout='manuscript'] .manuscript-editor hr::after {
+    content: '#';
+  }
+
+  /* Paragraph styles (Format menu → selected text) */
+  .ms-page .manuscript-editor p[data-variant] {
+    text-indent: 0;
+  }
+  .ms-page .manuscript-editor p[data-variant='opening']::first-line {
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+  }
+  .ms-page .manuscript-editor p[data-variant='epigraph'] {
+    font-style: italic;
+    margin-inline: 2.5em;
+    text-align: left;
+  }
+  .ms-page .manuscript-editor p[data-variant='letter'] {
+    margin-inline: 2em 1.5em;
+    text-align: left;
+  }
+  .ms-page .manuscript-editor p[data-variant='verse'] {
+    margin-left: 2.5em;
+    text-align: left;
+    hyphens: none;
+  }
+  .ms-page .manuscript-editor p[data-variant='attribution'] {
+    text-align: right;
+  }
+
+  .manuscript-editor p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--wb-muted);
+    pointer-events: none;
+  }
+  .find-match {
+    background: color-mix(in oklab, var(--wb-detect) 35%, transparent);
+    border-radius: 2px;
+  }
+  .find-current {
+    background: color-mix(in oklab, var(--wb-detect) 70%, transparent);
+    outline: 1px solid var(--wb-detect);
+  }
+
+  /* A linked codex entry inside the manuscript */
+  .entity-mention {
+    color: var(--wb-accent);
+    background: var(--wb-accent-soft);
+    border-radius: var(--wb-radius-control);
+    padding: 0 0.15em;
+    box-decoration-break: clone;
+    cursor: pointer;
+  }
+  /* A writer-chosen color for the entry's type (Name highlighting); mixed with ink to stay legible */
+  .entity-mention[style*='--entity-color'] {
+    color: color-mix(in oklab, var(--entity-color) 75%, var(--wb-ink));
+    background: color-mix(in oklab, var(--entity-color) 16%, transparent);
+  }
+
+  /* Text inputs and selects */
+  .field {
+    display: block;
+    width: 100%;
+    height: calc(2.25rem * var(--wb-density));
+    padding: 0 0.75rem;
+    border: var(--wb-border-width) solid var(--wb-line-strong);
+    border-radius: var(--wb-radius-control);
+    background: var(--wb-surface);
+    color: var(--wb-ink);
+    font: inherit;
+  }
+  .field::placeholder {
+    color: var(--wb-muted);
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--wb-focus);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+
+  .field-area {
+    height: auto;
+    min-height: calc(4.5rem * var(--wb-density));
+    padding: 0.5rem 0.75rem;
+    resize: none;
+    line-height: var(--wb-leading-ui);
+    overflow: hidden;
+  }
+  select.field {
+    padding-right: 2rem;
+  }
+
+  .range {
+    accent-color: var(--wb-accent);
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--wb-accent);
+  }
+
+  /* Motion that answers an action: dialogs and menus open from where they were asked for */
+  .dialog-overlay[data-state='open'] {
+    animation: fade-in 160ms ease-out;
+  }
+  .dialog-content[data-state='open'] {
+    animation: dialog-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .popover-content[data-state='open'] {
+    animation: pop-in 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + 0.5rem));
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  /* The page's one orchestrated motion: the hover card arrives after the prose */
+  .hover-card-reveal {
+    animation: hover-card-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 500ms both;
+  }
+  @keyframes hover-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.375rem) scale(0.98);
+    }
+  }
+
+  /* Brainstorm sticky notes and plotlines: a wash of the note color over the page */
+  .note-c1 {
+    --note: var(--wb-note-1);
+  }
+  .note-c2 {
+    --note: var(--wb-note-2);
+  }
+  .note-c3 {
+    --note: var(--wb-note-3);
+  }
+  .note-c4 {
+    --note: var(--wb-note-4);
+  }
+  .note-c5 {
+    --note: var(--wb-note-5);
+  }
+  .note-c6 {
+    --note: var(--wb-note-6);
+  }
+  .note-wash {
+    background: color-mix(in oklab, var(--note) 22%, var(--wb-surface));
+    border: var(--wb-border-width) solid color-mix(in oklab, var(--note) 55%, transparent);
+  }
+  .note-dot {
+    background: var(--note);
+  }
+  .frame-wash {
+    background: color-mix(in oklab, var(--note) 9%, transparent);
+    border: 1.5px dashed color-mix(in oklab, var(--note) 60%, transparent);
+  }
+
+  /* Drag handles on the side bars: a line appears on hover, focus and while dragging */
+  .resize-handle::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--wb-accent);
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  .resize-handle:hover::after,
+  .resize-handle:focus-visible::after,
+  .is-resizing .resize-handle::after {
+    opacity: 1;
+  }
+  .is-resizing {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  /* A known name the editor noticed but that isn't linked yet */
+  .entity-detected {
+    text-decoration: underline dotted var(--entity-color, var(--wb-detect));
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+}
+
+/* React Flow, themed with our tokens */
+.schools-graph .react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-label-background-color: var(--wb-bg);
+  --xy-edge-label-color: var(--wb-muted);
+  --xy-controls-button-background-color: var(--wb-raised);
+  --xy-controls-button-background-color-hover: var(--wb-surface);
+  --xy-controls-button-color: var(--wb-ink);
+  --xy-controls-button-border-color: var(--wb-line);
+  --xy-controls-box-shadow: var(--wb-shadow-pop);
+  font-family: var(--wb-font-ui);
+}
+.schools-graph .react-flow__edge-text {
+  font-size: var(--wb-text-xs);
+}
+.schools-graph .react-flow__edge {
+  cursor: pointer;
+}
+/* Connection handles appear on hover, so lines can start from any side */
+.schools-graph .school-handle {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.schools-graph .react-flow__node:hover .school-handle,
+.schools-graph .react-flow__node.selected .school-handle,
+.schools-graph .react-flow.connecting .school-handle {
+  opacity: 1;
+}
+
+/* Image maps */
+.map-canvas {
+  background: var(--wb-bg);
+  font-family: var(--wb-font-ui);
+}
+.map-canvas.is-adding,
+.map-canvas.is-adding .leaflet-interactive {
+  cursor: crosshair;
+}
+.map-canvas .leaflet-control-zoom a {
+  background: var(--wb-raised);
+  color: var(--wb-ink);
+  border-color: var(--wb-line);
+}
+.map-pin-wrap {
+  background: none;
+  border: 0;
+}
+.map-pin {
+  position: relative;
+  width: 28px;
+  height: 34px;
+}
+.map-pin-head {
+  position: absolute;
+  inset: 0 0 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--pin);
+  color: var(--wb-surface);
+  box-shadow:
+    0 0 0 2px var(--wb-surface),
+    var(--wb-shadow-pop);
+}
+.map-pin-head svg {
+  transform: rotate(45deg);
+}
+.map-pin.is-selected .map-pin-head {
+  box-shadow:
+    0 0 0 2px var(--wb-surface),
+    0 0 0 4px var(--pin);
+}
+.map-pin-label {
+  position: absolute;
+  top: 6px;
+  left: 32px;
+  padding: 1px 6px;
+  border-radius: var(--wb-radius-control);
+  background: color-mix(in oklab, var(--wb-surface) 88%, transparent);
+  color: var(--wb-ink);
+  font-size: var(--wb-text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px var(--wb-line);
+}
+.map-canvas .map-route {
+  stroke: var(--wb-accent);
+  cursor: pointer;
+}
+.map-canvas .map-route:hover {
+  stroke-width: 5;
+}
+.map-route-tooltip {
+  background: var(--wb-raised);
+  color: var(--wb-ink);
+  border-color: var(--wb-line);
+  font-family: var(--wb-font-ui);
+}
+
+/* Organization chart: a tree drawn with connector lines between nested lists */
+.org-chart ul {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  padding-top: 1.25rem;
+  margin: 0 auto;
+  width: max-content;
+}
+.org-chart > ul {
+  padding-top: 0;
+}
+.org-chart li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 0.5rem 0;
+  list-style: none;
+}
+.org-chart > ul > li {
+  padding-top: 0;
+}
+/* Horizontal bar above siblings, with a drop to each child */
+.org-chart li::before,
+.org-chart li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: 1.25rem;
+  border-top: var(--wb-border-width) solid var(--wb-line-strong);
+}
+.org-chart li::after {
+  right: auto;
+  left: 50%;
+  border-left: var(--wb-border-width) solid var(--wb-line-strong);
+}
+.org-chart li:only-child::before,
+.org-chart li:only-child::after {
+  border-top: 0;
+}
+.org-chart li:first-child::before,
+.org-chart li:last-child::after {
+  border-top: 0;
+}
+.org-chart li:last-child::before {
+  border-right: var(--wb-border-width) solid var(--wb-line-strong);
+}
+.org-chart > ul > li::before,
+.org-chart > ul > li::after {
+  display: none;
+}
+/* Line down from a parent to the bar above its children */
+.org-chart ul ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 1.25rem;
+  border-left: var(--wb-border-width) solid var(--wb-line-strong);
+}
