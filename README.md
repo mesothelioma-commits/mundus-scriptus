@@ -14,15 +14,41 @@ accounts, no cloud, no AI: everything stays in a folder on your computer.
 
 ## Download
 
-Get the Windows installer (`Mundus Scriptus Setup <version>.exe`) from the
-[latest release](https://github.com/mesothelioma-commits/mundus-scriptus/releases/latest) and run
-it.
+All downloads are on the
+[latest release](https://github.com/mesothelioma-commits/mundus-scriptus/releases/latest) page,
+under **Assets**. To build it yourself instead, see [Commands](#commands).
+
+### Windows
+
+Download `Mundus Scriptus Setup <version>.exe` and run it.
 
 The installer isn't code-signed, so Windows SmartScreen may say it "protected your PC". Click
 **More info**, then **Run anyway**. Installing a newer version over an older one keeps your worlds
 and settings, including from the app's old name, Worldbuilder.
 
-To build it yourself instead, see [Commands](#commands).
+### Linux (64-bit)
+
+| Your system                               | Download                                    | How to install                                                                                                          |
+| ----------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Any distro, including Bazzite and SteamOS | `mundus-scriptus-<version>-x86_64.AppImage` | Open it with [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever), or make it executable (`chmod +x`) and run it |
+| Ubuntu, Debian, Linux Mint, Pop!_OS       | `mundus-scriptus-<version>-amd64.deb`       | `sudo apt install ./mundus-scriptus-<version>-amd64.deb`                                                                |
+| Fedora, openSUSE                          | `mundus-scriptus-<version>-x86_64.rpm`      | `sudo dnf install ./mundus-scriptus-<version>-x86_64.rpm`                                                               |
+| Anything else                             | `mundus-scriptus-<version>-x64.tar.gz`      | Unpack it and run `mundus-scriptus` inside                                                                              |
+
+If something goes wrong:
+
+- **The AppImage won't start, mentioning FUSE**: install FUSE 2 (`sudo apt install libfuse2t64` on
+  Ubuntu 24.04 and later, `libfuse2` on older versions), or run it with `--appimage-extract-and-run`.
+- **The AppImage closes at once on Ubuntu 24.04 or later** (an error about the sandbox or
+  `chrome-sandbox`): Ubuntu's AppArmor blocks the sandbox that AppImages use. Install the `.deb`
+  instead, which sets this up for you.
+- **Wayland and X11**: the app runs natively on Wayland. If the window misbehaves, start it with
+  `--ozone-platform=x11` and please [open an issue](https://github.com/mesothelioma-commits/mundus-scriptus/issues)
+  saying what happened and which desktop you use.
+
+Worlds go in `~/Documents/Mundus Scriptus` and settings in `~/.config/Mundus Scriptus`. Spelling
+is checked with US or UK English dictionaries that ship with the app (chosen from your system
+language), so nothing is downloaded.
 
 ## Screenshots
 
@@ -142,17 +168,19 @@ newer version of the app changes the database, it first saves a copy of the worl
 
 ## Commands
 
-| Command            | What it does                                                                      |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `pnpm install`     | Install dependencies                                                              |
-| `pnpm dev`         | Run the app with hot reload (Vite + Electron)                                     |
-| `pnpm test`        | Unit and API tests (Vitest)                                                       |
-| `pnpm test:e2e`    | Build, then drive the real Electron app end to end                                |
-| `pnpm screenshots` | Build, then retake the README screenshots in `docs/screenshots` from a demo world |
-| `pnpm typecheck`   | Type-check every package                                                          |
-| `pnpm lint`        | ESLint                                                                            |
-| `pnpm build`       | Production build into `packages/desktop/dist`                                     |
-| `pnpm dist`        | Windows installer in `packages/desktop/release`                                   |
+| Command               | What it does                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| `pnpm install`        | Install dependencies                                                                                      |
+| `pnpm dev`            | Run the app with hot reload (Vite + Electron)                                                             |
+| `pnpm test`           | Unit and API tests (Vitest)                                                                               |
+| `pnpm test:e2e`       | Build, then drive the real Electron app end to end                                                        |
+| `pnpm test:e2e:linux` | The same on Linux under a virtual display (on Windows, in Docker); `-- --packaged` tests the packaged app |
+| `pnpm screenshots`    | Build, then retake the README screenshots in `docs/screenshots` from a demo world                         |
+| `pnpm typecheck`      | Type-check every package                                                                                  |
+| `pnpm lint`           | ESLint                                                                                                    |
+| `pnpm build`          | Production build into `packages/desktop/dist`                                                             |
+| `pnpm dist`           | Windows installer in `packages/desktop/release`                                                           |
+| `pnpm dist:linux`     | Linux AppImage, .deb, .rpm and .tar.gz in `packages/desktop/release` (on Windows, builds in Docker)       |
 
 The installer removes any older Mundus Scriptus before installing, wherever it was installed and
 whether it was installed for one user or for everyone (`packages/desktop/build/installer.nsh`
@@ -210,7 +238,8 @@ you can change it the same way, with no programming experience needed.
 
 5. **Try it**: `pnpm install` once, then `pnpm dev` opens the app with your changes.
 6. **Make an installer**: `pnpm dist` builds `packages/desktop/release/Mundus Scriptus Setup
-<version>.exe`. Bump `version` in `packages/desktop/package.json` first.
+<version>.exe` on Windows; `pnpm dist:linux` builds the Linux packages (on Linux, or on Windows
+   with Docker). Bump `version` in `packages/desktop/package.json` first.
 
 Test changes on a copy of a world, not your only one (copying the `<Name>.world` folder is a full
 backup). If you share your changed version, the GPL (below) requires you to share its source code

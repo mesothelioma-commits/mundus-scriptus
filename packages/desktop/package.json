@@ -10,6 +10,7 @@
     "url": "https://github.com/mesothelioma-commits/mundus-scriptus.git"
   },
   "description": "Mundus Scriptus: novel writing and worldbuilding",
+  "desktopName": "mundus-scriptus.desktop",
   "type": "module",
   "main": "dist/main.cjs",
   "scripts": {
@@ -17,6 +18,7 @@
     "build": "tsup && node scripts/copy-ui.mjs",
     "start": "electron .",
     "dist": "electron-builder --win",
+    "dist:linux": "electron-builder --linux",
     "e2e": "playwright test",
     "typecheck": "tsc -p tsconfig.json",
     "screenshots": "playwright test -c playwright.screenshots.config.ts"
@@ -42,6 +44,42 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Mundus Scriptus"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm",
+        "tar.gz"
+      ],
+      "executableName": "mundus-scriptus",
+      "syncDesktopName": true,
+      "icon": "build/icon.png",
+      "category": "Office",
+      "synopsis": "Write novels and build the worlds they happen in",
+      "description": "A local-first app for writing novels and building their worlds: manuscript editor, codex and worldbuilding tools. No accounts, no cloud.",
+      "maintainer": "Mesothelioma-Commits <358563694+mesothelioma-commits@users.noreply.github.com>",
+      "vendor": "Mesothelioma-Commits",
+      "artifactName": "mundus-scriptus-${version}-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        }
+      ],
+      "desktop": {
+        "entry": {
+          "Name": "Mundus Scriptus",
+          "StartupWMClass": "mundus-scriptus",
+          "Keywords": "writing;novel;fiction;worldbuilding;manuscript;"
+        }
+      }
+    },
+    "deb": {
+      "packageName": "mundus-scriptus"
+    },
+    "rpm": {
+      "packageName": "mundus-scriptus"
     },
     "copyright": "Copyright (C) 2026 Mesothelioma-Commits"
   },

@@ -14,9 +14,11 @@
     "dev": "pnpm --filter @wb/desktop dev",
     "build": "pnpm --filter @wb/ui build && pnpm --filter @wb/desktop build",
     "dist": "pnpm build && pnpm --filter @wb/desktop dist",
+    "dist:linux": "node packages/desktop/scripts/dist-linux.mjs",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:e2e": "pnpm build && pnpm --filter @wb/desktop e2e",
+    "test:e2e:linux": "node packages/desktop/scripts/e2e-linux.mjs",
     "screenshots": "pnpm build && pnpm --filter @wb/desktop screenshots",
     "lint": "eslint .",
     "format": "prettier --write ."

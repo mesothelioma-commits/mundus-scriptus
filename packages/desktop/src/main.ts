@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { createServer as createNetServer, type AddressInfo } from 'node:net';
 import path from 'node:path';
-import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, session, shell } from 'electron';
 import { carryOverAppData, moveWorldsFolder } from '@wb/core';
 import { createServer, type App } from '@wb/server';
 
@@ -11,6 +11,10 @@ let server: App | undefined;
 
 const APP_TITLE = 'Mundus Scriptus';
 app.setName(APP_TITLE);
+
+const isLinux = process.platform === 'linux';
+// On Wayland desktops without server-side decorations (GNOME), draw the window's own title bar.
+if (isLinux) app.commandLine.appendSwitch('enable-features', 'WaylandWindowDecorations');
 
 // Tests run with their own data folder. Electron's own profile (browser storage, and the
 // single-instance lock, which is keyed on it) must move too, or a test would share storage
@@ -112,6 +116,8 @@ function createWindow(appUrl: string) {
     title: APP_TITLE,
     show: false,
     autoHideMenuBar: true,
+    // Windows takes the icon from the .exe; Linux needs it given (the .tar.gz has no desktop file).
+    ...(isLinux && app.isPackaged ? { icon: path.join(process.resourcesPath, 'icon.png') } : {}),
     webPreferences: { ...secureWebPreferences(), spellcheck: true },
   });
 
@@ -173,6 +179,23 @@ function showEditMenu(win: BrowserWindow, params: Electron.ContextMenuParams) {
   }
 
   if (items.length > 0) Menu.buildFromTemplate(items).popup({ window: win });
+}
+
+/**
+ * Windows and macOS spellcheck with the system's own spellchecker. On Linux, Chromium uses
+ * Hunspell and would download its dictionaries from Google; the app never goes online, so it
+ * serves the dictionaries it ships (packages/ui/public/dictionaries) from its own address.
+ * Chromium asks for lowercase file names (en-us-10-2.bdic), and Linux file names are
+ * case-sensitive.
+ */
+const BRITISH_REGIONS = /^en-(GB|IE|AU|NZ|ZA|IN)\b/i;
+
+function useBundledDictionaries(appUrl: string) {
+  const ses = session.defaultSession;
+  ses.setSpellCheckerDictionaryDownloadURL(new URL('dictionaries/', appUrl).href);
+  // Only the bundled languages: any other would be asked of the app's server and not found.
+  const british = app.getPreferredSystemLanguages().some((l) => BRITISH_REGIONS.test(l));
+  ses.setSpellCheckerLanguages([british ? 'en-GB' : 'en-US']);
 }
 
 /** A file name without characters Windows forbids. */
@@ -293,6 +316,7 @@ app.whenReady().then(async () => {
     if (fromApp(event) && typeof target === 'string') shell.showItemInFolder(target);
   });
 
+  if (isLinux) useBundledDictionaries(appUrl);
   createWindow(appUrl);
 
   app.on('activate', () => {
