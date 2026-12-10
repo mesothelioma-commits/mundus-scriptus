@@ -28,12 +28,12 @@ export function MagicTool() {
   }
 
   return (
-    <div className="h-full overflow-y-auto px-10 py-8">
+    <div className="h-full overflow-y-auto px-4 sm:px-10 py-5 sm:py-8">
       <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
         <ArrowLeft className="size-4" /> Tools
       </Button>
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <h1 className="text-display">Magic systems</h1>
+      <div className="mt-2 flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2">
+        <h1 className="text-2xl sm:text-display">Magic systems</h1>
         <Button onClick={() => setCreating(true)}>
           <Plus className="size-4" /> New magic system
         </Button>

@@ -71,7 +71,7 @@ export function Welcome() {
         </section>
 
         <aside className="pt-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
             <h2 className="text-lg">Recent worlds</h2>
             {desktop && (
               <Button variant="quiet" size="sm" onClick={browse}>

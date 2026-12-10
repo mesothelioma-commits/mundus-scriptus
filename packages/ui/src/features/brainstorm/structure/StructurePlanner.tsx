@@ -47,7 +47,7 @@ export function StructurePlanner() {
 
   if (!book || plans.isPending) return null;
   return (
-    <div className="h-full overflow-y-auto px-8 py-6">
+    <div className="h-full overflow-y-auto px-4 sm:px-8 py-6">
       <div className="mx-auto max-w-[60rem]">
         {books.length > 1 && (
           <Select
@@ -95,7 +95,7 @@ function ChooseFramework({ book, onChosen }: { book: BinderBook; onChosen?: () =
               onClick={() => start(f.id)}
               className="h-full w-full rounded-card border bg-surface p-4 text-left hover:border-line-strong"
             >
-              <span className="flex items-baseline justify-between gap-2">
+              <span className="flex items-baseline justify-between gap-2 max-sm:flex-wrap max-sm:gap-y-2">
                 <span className="font-heading text-lg">{f.name}</span>
                 <span className="text-xs text-muted">{f.beats.length} beats</span>
               </span>

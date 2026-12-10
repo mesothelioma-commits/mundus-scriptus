@@ -69,7 +69,17 @@ type Prompt =
     }
   | null;
 
-export function Binder({ words }: { words: Record<string, number> }) {
+export function Binder({
+  words,
+  inDrawer = false,
+  onPicked,
+}: {
+  words: Record<string, number>;
+  /** Shown in a drawer on small screens: fills it, no width or resize handle of its own. */
+  inDrawer?: boolean;
+  /** Told when a scene is opened from the binder (the drawer closes). */
+  onPicked?: () => void;
+}) {
   const binder = useBinder();
   const { sceneId, openScene, showShelf, binderWidth, setBinderWidth } = useUi();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -178,19 +188,25 @@ export function Binder({ words }: { words: Record<string, number> }) {
   return (
     <nav
       aria-label="Manuscript"
-      className="relative flex h-full w-[16rem] shrink-0 flex-col border-r bg-surface"
-      style={binderWidth ? { width: binderWidth, maxWidth: '35vw' } : undefined}
+      className={
+        inDrawer
+          ? 'flex h-full w-full flex-col bg-surface'
+          : 'relative flex h-full w-[16rem] shrink-0 flex-col border-r bg-surface'
+      }
+      style={binderWidth && !inDrawer ? { width: binderWidth, maxWidth: '35vw' } : undefined}
     >
-      <ResizeHandle
-        label="Resize binder"
-        side="right"
-        width={binderWidth}
-        min={192}
-        max={480}
-        onChange={setBinderWidth}
-        onReset={() => setBinderWidth(null)}
-      />
-      <div className="flex items-center justify-between border-b px-3 py-2">
+      {!inDrawer && (
+        <ResizeHandle
+          label="Resize binder"
+          side="right"
+          width={binderWidth}
+          min={192}
+          max={480}
+          onChange={setBinderWidth}
+          onReset={() => setBinderWidth(null)}
+        />
+      )}
+      <div className="flex items-center justify-between border-b px-3 py-2 max-sm:flex-wrap max-sm:gap-y-2">
         <button
           type="button"
           onClick={showShelf}
@@ -409,7 +425,10 @@ export function Binder({ words }: { words: Record<string, number> }) {
                           <PartLabel number={`Scene ${si + 1}`} title={cleanTitle(scene.title)} />
                         }
                         active={scene.id === sceneId}
-                        onClick={() => openScene(scene.id)}
+                        onClick={() => {
+                          openScene(scene.id);
+                          onPicked?.();
+                        }}
                         leading={
                           <span
                             className={cn('size-2 shrink-0 rounded-full', STATUS_DOT[scene.status])}
@@ -458,6 +477,29 @@ export function Binder({ words }: { words: Record<string, number> }) {
                             >
                               Move down
                             </MenuItem>
+                            {/* For touch screens, where dragging rows isn't available. */}
+                            {ci > 0 && (
+                              <MenuItem
+                                onSelect={() =>
+                                  void moveScene(scene.id, book.chapters[ci - 1]!.id, null)
+                                }
+                              >
+                                Move to previous chapter
+                              </MenuItem>
+                            )}
+                            {ci < book.chapters.length - 1 && (
+                              <MenuItem
+                                onSelect={() =>
+                                  void moveScene(
+                                    scene.id,
+                                    book.chapters[ci + 1]!.id,
+                                    book.chapters[ci + 1]!.scenes[0]?.id ?? null,
+                                  )
+                                }
+                              >
+                                Move to next chapter
+                              </MenuItem>
+                            )}
                             <MenuSeparator />
                             <MenuLabel>Status</MenuLabel>
                             {(Object.keys(STATUS_LABEL) as SceneStatus[]).map((st) => (
@@ -622,7 +664,7 @@ function Row({
       onDragOver={onDragOver}
       onDrop={onDrop}
       className={cn(
-        'group relative mx-1.5 flex h-8 items-center gap-1.5 rounded-control pr-1',
+        'group relative mx-1.5 flex h-8 items-center gap-1.5 rounded-control pr-1 touch:h-[var(--wb-touch-target)]',
         active ? 'bg-accent-soft text-ink' : 'hover:bg-bg',
         dropActive && 'shadow-[inset_0_2px_0_var(--wb-accent)]',
       )}
@@ -633,7 +675,7 @@ function Row({
           type="button"
           onClick={onToggle}
           aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}
-          className="text-muted hover:text-ink"
+          className="tap-slop text-muted hover:text-ink"
         >
           <ChevronRight className={cn('size-3.5 transition-transform', expanded && 'rotate-90')} />
         </button>
@@ -659,7 +701,11 @@ function Row({
       )}
       {trailing}
       {menu && (
-        <span className={menuOpen ? 'block' : 'hidden group-focus-within:block group-hover:block'}>
+        <span
+          className={
+            menuOpen ? 'block' : 'hidden group-focus-within:block group-hover:block touch:block'
+          }
+        >
           <Menu
             align="end"
             onOpenChange={setMenuOpen}

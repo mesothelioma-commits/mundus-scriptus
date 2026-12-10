@@ -31,6 +31,8 @@ import { toastError } from '@/components/ui/Toast';
 import { EntryDetail } from './EntryDetail';
 import { TemplateManager } from './TemplateManager';
 import { useEntryUnderline } from '@/features/reference/HighlightSettings';
+import { useLayout } from '@/lib/layout';
+import { useBackHandler } from '@/lib/back';
 
 export function CodexView() {
   const { codexEntryId, codexType, openEntry, setCodexType } = useUi();
@@ -54,6 +56,92 @@ export function CodexView() {
   }, [entries.data]);
 
   const current = templates.data?.find((t) => t.type === codexType) ?? null;
+  const body = managing ? (
+    <TemplateManager onDone={() => setManaging(false)} />
+  ) : codexEntryId ? (
+    <>
+      <div className="sticky top-0 z-10 border-b bg-bg/90 px-6 py-2 backdrop-blur max-sm:px-2">
+        <Button variant="quiet" size="sm" onClick={() => openEntry(null)}>
+          <ArrowLeft className="size-4" /> {current ? current.plural : 'All entries'}
+        </Button>
+      </div>
+      <EntryDetail id={codexEntryId} onDeleted={() => openEntry(null)} />
+    </>
+  ) : (
+    <EntryGrid
+      type={current}
+      entries={(entries.data ?? []).filter((e) => !codexType || e.type === codexType)}
+      templates={templates.data ?? []}
+      q={q}
+      setQ={setQ}
+      onNew={() => setCreating(true)}
+      onOpen={openEntry}
+      loading={entries.isPending}
+    />
+  );
+  const newDialog = (
+    <NewEntryDialog
+      open={creating}
+      onOpenChange={setCreating}
+      templates={templates.data ?? []}
+      defaultType={codexType ?? templates.data?.[0]?.type ?? ''}
+      onCreated={(e) => {
+        setCreating(false);
+        setManaging(false);
+        openEntry(e.id);
+      }}
+    />
+  );
+  const wide = useLayout().size === 'expanded';
+  // On phones an entry opened from the list closes again with Back.
+  useBackHandler(!!codexEntryId, () => openEntry(null));
+  useBackHandler(managing, () => setManaging(false));
+
+  const chooseType = (type: string | null) => {
+    setManaging(false);
+    setCodexType(type);
+  };
+
+  if (!wide) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        {!codexEntryId && !managing && (
+          <nav
+            aria-label="Entry types"
+            data-scroll-x
+            className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b bg-surface px-3 py-2 [scrollbar-width:none]"
+          >
+            <TypeChip
+              active={!codexType}
+              onClick={() => chooseType(null)}
+              label="Everything"
+              count={entries.data?.length ?? 0}
+            />
+            {templates.data?.map((t) => (
+              <TypeChip
+                key={t.type}
+                active={codexType === t.type}
+                onClick={() => chooseType(t.type)}
+                label={t.plural}
+                count={counts[t.type] ?? 0}
+              />
+            ))}
+            <Button
+              variant="quiet"
+              size="sm"
+              className="shrink-0"
+              onClick={() => setManaging(true)}
+              aria-label="Entry types and fields"
+            >
+              <Settings2 className="size-4" />
+            </Button>
+          </nav>
+        )}
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">{body}</div>
+        {newDialog}
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0">
@@ -61,7 +149,7 @@ export function CodexView() {
         aria-label="Entry types"
         className="flex w-[14rem] shrink-0 flex-col border-r bg-surface"
       >
-        <div className="flex items-center justify-between border-b px-3 py-2">
+        <div className="flex items-center justify-between border-b px-3 py-2 max-sm:flex-wrap max-sm:gap-y-2">
           <h2 className="font-ui text-sm font-medium text-muted">Codex</h2>
           <Button
             variant="quiet"
@@ -103,43 +191,9 @@ export function CodexView() {
         </div>
       </nav>
 
-      <div className="min-w-0 flex-1 overflow-y-auto">
-        {managing ? (
-          <TemplateManager onDone={() => setManaging(false)} />
-        ) : codexEntryId ? (
-          <>
-            <div className="sticky top-0 z-10 border-b bg-bg/90 px-6 py-2 backdrop-blur">
-              <Button variant="quiet" size="sm" onClick={() => openEntry(null)}>
-                <ArrowLeft className="size-4" /> {current ? current.plural : 'All entries'}
-              </Button>
-            </div>
-            <EntryDetail id={codexEntryId} onDeleted={() => openEntry(null)} />
-          </>
-        ) : (
-          <EntryGrid
-            type={current}
-            entries={(entries.data ?? []).filter((e) => !codexType || e.type === codexType)}
-            templates={templates.data ?? []}
-            q={q}
-            setQ={setQ}
-            onNew={() => setCreating(true)}
-            onOpen={openEntry}
-            loading={entries.isPending}
-          />
-        )}
-      </div>
+      <div className="min-w-0 flex-1 overflow-y-auto">{body}</div>
 
-      <NewEntryDialog
-        open={creating}
-        onOpenChange={setCreating}
-        templates={templates.data ?? []}
-        defaultType={codexType ?? templates.data?.[0]?.type ?? ''}
-        onCreated={(e) => {
-          setCreating(false);
-          setManaging(false);
-          openEntry(e.id);
-        }}
-      />
+      {newDialog}
     </div>
   );
 }
@@ -170,6 +224,33 @@ function TypeButton({
       {icon ?? <span className="size-5" />}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <span className="text-xs text-muted tabular-nums">{count}</span>
+    </button>
+  );
+}
+
+function TypeChip({
+  active,
+  onClick,
+  label,
+  count,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  count: number;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'true' : undefined}
+      className={cn(
+        'flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm whitespace-nowrap touch:h-9',
+        active ? 'border-accent bg-accent-soft font-medium text-ink' : 'bg-surface text-muted',
+      )}
+    >
+      {label}
+      <span className="text-xs tabular-nums opacity-70">{count}</span>
     </button>
   );
 }
@@ -212,22 +293,25 @@ function EntryGrid({
     id ? entries.find((e) => e.id === id)?.name : undefined;
 
   return (
-    <div className="px-8 py-6">
+    <div className="px-4 py-6 max-sm:py-4 sm:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-display">{type ? type.plural : 'Everything'}</h1>
-        <div className="flex items-center gap-3">
-          <div className="relative">
+        <h1 className="text-2xl sm:text-display">{type ? type.plural : 'Everything'}</h1>
+        <div className="flex items-center gap-3 max-sm:w-full">
+          <div className="relative max-sm:min-w-0 max-sm:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted" />
             <Input
               aria-label="Filter entries"
               placeholder="Filter by name, alias or tag"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="w-[16rem] pl-8"
+              className="w-[16rem] pl-8 max-sm:w-full"
             />
           </div>
           <Button onClick={onNew}>
-            <Plus className="size-4" /> New {type ? type.label.toLocaleLowerCase() : 'entry'}
+            <Plus className="size-4" />
+            <span className="max-sm:sr-only">
+              New {type ? type.label.toLocaleLowerCase() : 'entry'}
+            </span>
           </Button>
         </div>
       </div>
@@ -242,13 +326,14 @@ function EntryGrid({
       ) : shown.length === 0 ? (
         <p className="mt-10 text-muted">Nothing matches “{q}”.</p>
       ) : (
-        <ul className="mt-6 grid grid-cols-[repeat(auto-fill,var(--wb-card-width))] gap-4">
+        <ul className="mt-6 grid grid-cols-[repeat(auto-fill,var(--wb-card-width))] gap-4 max-sm:mt-4 max-sm:grid-cols-1 max-sm:gap-3">
           {shown.map((e) => {
             const t = tpl(e.type);
             const where = parentName(e.parentId);
             return (
-              <li key={e.id}>
+              <li key={e.id} className="relative">
                 <ContextMenu
+                  touchLabel={`Options for ${e.name}`}
                   menu={
                     <>
                       <ContextMenuItem
@@ -293,7 +378,7 @@ function EntryGrid({
                     type="button"
                     aria-description="Right-click for more options"
                     onClick={() => onOpen(e.id)}
-                    className="flex h-full w-card min-h-[var(--wb-card-min-height)] flex-col overflow-hidden rounded-card border bg-surface p-[var(--wb-card-padding)] text-left transition-colors hover:border-line-strong"
+                    className="flex h-full w-card min-h-[var(--wb-card-min-height)] max-sm:min-h-0 max-sm:w-full flex-col overflow-hidden rounded-card border bg-surface p-[var(--wb-card-padding)] text-left transition-colors hover:border-line-strong"
                   >
                     {e.image && (
                       // The entry's photo, edge to edge across the top of the card.

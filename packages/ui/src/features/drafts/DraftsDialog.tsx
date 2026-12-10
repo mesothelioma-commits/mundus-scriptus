@@ -61,7 +61,7 @@ export function DraftsDialog({
       width="w-[64rem]"
     >
       {drafts.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted">
+        <p className="py-5 sm:py-8 text-center text-sm text-muted">
           No saved drafts yet. Use the Draft button beside the book’s title to save one.
         </p>
       ) : (

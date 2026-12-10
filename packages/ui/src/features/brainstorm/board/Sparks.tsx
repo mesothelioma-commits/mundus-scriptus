@@ -5,6 +5,7 @@ import { useCurrentWorld, useEntries, useHiddenTypes } from '@/lib/queries';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/Button';
 import { Select, Textarea } from '@/components/ui/Field';
+import { SidePane } from '@/components/ui/SidePane';
 
 /**
  * Sparks for when ideas run dry: "what if" questions built from the codex, story dice,
@@ -32,11 +33,15 @@ export function Sparks({
   const spark = useMemo(() => drawSpark(kind, seed, pool, genre), [kind, seed, pool, genre]);
 
   return (
-    <aside
-      aria-label="Sparks"
+    <SidePane
+      open
+      onOpenChange={(o) => !o && onClose()}
+      ownHeader
+      title="Sparks"
+      ariaLabel="Sparks"
       className="flex w-[20rem] shrink-0 flex-col overflow-y-auto border-l bg-surface p-4"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
         <h2 className="flex items-center gap-2 font-heading text-lg">
           <Dices className="size-4 text-accent" /> Sparks
         </h2>
@@ -90,7 +95,7 @@ export function Sparks({
       </div>
 
       <Freewrite onKeep={onKeep} prompt={kind === 'dice' ? undefined : spark.text} />
-    </aside>
+    </SidePane>
   );
 }
 

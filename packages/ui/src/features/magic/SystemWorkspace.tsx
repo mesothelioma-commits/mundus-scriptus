@@ -18,6 +18,7 @@ import { SchoolsTab } from './SchoolsTab';
 import { AbilitiesTab } from './AbilitiesTab';
 import { PeopleTab } from './PeopleTab';
 import { ConsistencyTab, consistencyIssues } from './ConsistencyTab';
+import { SidePane } from '@/components/ui/SidePane';
 
 export type Draft = ReturnType<typeof useEntryDraft>;
 
@@ -61,7 +62,7 @@ function Loaded({ detail, onBack }: { detail: MagicSystemDetail; onBack: () => v
   return (
     <div className="flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b bg-surface px-8 pt-4">
+        <header className="border-b bg-surface px-4 sm:px-8 pt-4">
           <Button variant="quiet" size="sm" onClick={onBack}>
             <ArrowLeft className="size-4" /> Magic systems
           </Button>
@@ -72,7 +73,7 @@ function Loaded({ detail, onBack }: { detail: MagicSystemDetail; onBack: () => v
                 aria-label="System name"
                 value={draft.draft.name}
                 onChange={(e) => draft.update({ name: e.target.value })}
-                className="w-full bg-transparent font-heading text-display font-medium outline-none"
+                className="w-full bg-transparent font-heading text-2xl sm:text-display font-medium outline-none"
               />
               <div className="text-sm text-muted">
                 {hardness ? `${hardness} magic` : 'Magic system'} with {detail.schools.length}{' '}
@@ -143,8 +144,12 @@ function Loaded({ detail, onBack }: { detail: MagicSystemDetail; onBack: () => v
       </div>
 
       {selected && (
-        <aside
-          aria-label="Selected entry"
+        <SidePane
+          open
+          onOpenChange={(o) => !o && setSelected(null)}
+          ownHeader
+          title="Selected entry"
+          ariaLabel="Selected entry"
           className="flex w-[26rem] shrink-0 flex-col border-l bg-panel"
         >
           <div className="flex justify-end border-b px-2 py-1.5">
@@ -160,7 +165,7 @@ function Loaded({ detail, onBack }: { detail: MagicSystemDetail; onBack: () => v
           <div className="min-h-0 flex-1 overflow-y-auto">
             <EntryDetail key={selected} id={selected} compact onDeleted={() => setSelected(null)} />
           </div>
-        </aside>
+        </SidePane>
       )}
 
       <ConfirmDialog

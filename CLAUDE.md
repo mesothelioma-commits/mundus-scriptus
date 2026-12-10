@@ -26,6 +26,14 @@ features, layout and commands.
   or choose paths on the host (`app.access === 'remote'`; see `routes/worlds.ts`).
 - **Every visual value is a theme token** (CSS variable in `tokens.css`). Components must not use
   raw colours or Tailwind's default palette, fonts or radii; a test enforces this.
+- **Phones, tablets and foldables**: `ui/src/lib/layout.ts` (`useLayout`) gives `compact` (< 40rem:
+  bottom tabs), `medium` (icon rail) or `expanded` (the desktop layout, which must not change),
+  plus `short`, `touch` and `fold`. CSS has matching `touch:`, `short:` and `fold:` variants and
+  `max-sm:`/`max-lg:` breakpoints. Side columns go through `SidePane` (a sheet on small screens),
+  lists beside a detail through `ListPane`, overlays through `Sheet`; open things register with
+  `useBackHandler` so the phone's Back closes them. Never hide an action behind hover alone (add
+  `touch:` visibility), and check `desktop/e2e/mobile.spec.ts` (every area at phone, landscape,
+  foldable and desktop sizes; screenshots in `test-results/mobile`).
 - Codex-based tools (magic, timelines, economy, factions, ...) store their records as codex entries
   of built-in types, with tool-specific data in entry fields, rather than in separate tables.
 - Internal `@wb/*` package names and storage keys are deliberately unchanged from the app's old

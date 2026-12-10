@@ -103,8 +103,8 @@ export function ResizeHandle({
       onDoubleClick={onReset}
       onKeyDown={onKeyDown}
       className={cn(
-        'resize-handle absolute top-0 bottom-0 z-10 w-1.5 cursor-col-resize outline-none',
-        side === 'right' ? '-right-[3px]' : '-left-[3px]',
+        'resize-handle absolute top-0 bottom-0 z-10 w-1.5 cursor-col-resize outline-none touch:w-4 touch-none',
+        side === 'right' ? '-right-[3px] touch:-right-2' : '-left-[3px] touch:-left-2',
       )}
     />
   );

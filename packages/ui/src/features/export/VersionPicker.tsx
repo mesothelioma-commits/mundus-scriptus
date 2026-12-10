@@ -170,7 +170,7 @@ export function VersionPicker({
               </tbody>
             </table>
           )}
-          <div className="flex items-center justify-between px-2 pt-1.5 text-xs text-muted">
+          <div className="flex items-center justify-between px-2 pt-1.5 text-xs text-muted max-sm:flex-wrap max-sm:gap-y-2">
             <span>Chapters and their order follow the version above.</span>
             <Button
               variant="quiet"

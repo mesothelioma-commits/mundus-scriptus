@@ -117,8 +117,8 @@ function createWindow(appUrl: string) {
   const win = new BrowserWindow({
     width: 1440,
     height: 920,
-    minWidth: 960,
-    minHeight: 620,
+    minWidth: 400,
+    minHeight: 500,
     title: APP_TITLE,
     show: false,
     autoHideMenuBar: true,

@@ -50,7 +50,7 @@ export function AboutDialog({
         </>
       }
     >
-      <p className="font-heading text-display">
+      <p className="font-heading text-2xl sm:text-display">
         {APP_NAME} <span className="text-muted">{version}</span>
       </p>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">

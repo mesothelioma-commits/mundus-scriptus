@@ -19,7 +19,7 @@ interface ChartProps {
 export function OrgChart({ government, ...props }: ChartProps & { government: Entry }) {
   const top = props.offices.filter((o) => o.parentId === government.id);
   return (
-    <div className="org-chart overflow-auto px-8 py-8">
+    <div data-scroll-x className="org-chart overflow-auto px-4 sm:px-8 py-5 sm:py-8">
       <ul>
         <li>
           <div className="flex flex-col items-center">

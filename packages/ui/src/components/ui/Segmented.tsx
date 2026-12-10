@@ -11,7 +11,10 @@ export function Segmented<T extends string>(props: {
     <div
       role="radiogroup"
       aria-label={props.label}
-      className={cn('inline-flex rounded-control border bg-panel p-0.5', props.className)}
+      className={cn(
+        'inline-flex max-w-full overflow-x-auto rounded-control border bg-panel p-0.5 [scrollbar-width:none]',
+        props.className,
+      )}
     >
       {props.options.map((o) => {
         const active = o.value === props.value;
@@ -23,7 +26,7 @@ export function Segmented<T extends string>(props: {
             aria-checked={active}
             onClick={() => props.onChange(o.value)}
             className={cn(
-              'h-7 rounded-control px-3 text-sm transition-colors',
+              'h-7 shrink-0 rounded-control px-3 text-sm whitespace-nowrap transition-colors touch:h-9 max-sm:px-2.5',
               active
                 ? 'bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--wb-line)]'
                 : 'text-muted hover:text-ink',

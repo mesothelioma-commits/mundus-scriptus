@@ -22,6 +22,7 @@ import { Menu, MenuItem, MenuSeparator, Popover } from '@/components/ui/Menu';
 import { EntryPicker } from '@/components/EntryPicker';
 import { toastError } from '@/components/ui/Toast';
 import { PIN_COLOR_LABEL, PIN_ICON, pinHtml } from './pinIcons';
+import { SidePane } from '@/components/ui/SidePane';
 
 const ROUTES_LAYER = 'Trade routes';
 
@@ -415,8 +416,15 @@ function PinPanel({
   const save = (p: Partial<MapPin>) => update.mutate({ id: pin.id, ...p }, { onError: toastError });
 
   return (
-    <aside aria-label="Pin" className="flex w-[22rem] shrink-0 flex-col border-l bg-panel">
-      <div className="flex items-center justify-between border-b px-4 py-2">
+    <SidePane
+      open
+      onOpenChange={(o) => !o && onClose()}
+      ownHeader
+      title="Pin"
+      ariaLabel="Pin"
+      className="flex w-[22rem] shrink-0 flex-col border-l bg-panel"
+    >
+      <div className="flex items-center justify-between border-b px-4 py-2 max-sm:flex-wrap max-sm:gap-y-2">
         <h2 className="font-heading text-lg">{label || entry?.name || 'New pin'}</h2>
         <Button variant="quiet" size="icon-sm" aria-label="Close" onClick={onClose}>
           <X className="size-4" />
@@ -580,7 +588,7 @@ function PinPanel({
           Delete pin
         </Button>
       </div>
-    </aside>
+    </SidePane>
   );
 }
 

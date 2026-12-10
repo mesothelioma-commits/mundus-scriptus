@@ -4,6 +4,7 @@ import { formatRange, yearLength, type CalendarDef, type Entry } from '@wb/core/
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/Button';
 import { axisTicks, layoutLanes } from './layout';
+import { usePinchZoom } from '@/lib/usePinchZoom';
 
 const ROW = 44; // px per stacked row inside a lane
 const LANE_PAD = 12;
@@ -79,6 +80,9 @@ export function TimelineChart({
     });
   };
 
+  // Two fingers pinch to zoom on touch screens.
+  usePinchZoom(scroller, (f) => zoomBy(f));
+
   // Ctrl/Cmd + wheel zooms, like maps and design tools.
   useEffect(() => {
     const el = scroller.current;
@@ -127,6 +131,7 @@ export function TimelineChart({
       <div
         ref={scroller}
         className="min-h-0 flex-1 overflow-auto"
+        data-pan-zoom
         role="region"
         aria-label="Timeline"
         tabIndex={0}

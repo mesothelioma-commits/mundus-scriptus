@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { FieldRow, Input } from '@/components/ui/Field';
 import { toastError } from '@/components/ui/Toast';
 import { MapEditor } from './MapEditor';
+import { useBackHandler } from '@/lib/back';
 
 /** Read an image's pixel size before uploading it. */
 function imageSize(file: File): Promise<{ width: number; height: number }> {
@@ -26,6 +27,8 @@ function imageSize(file: File): Promise<{ width: number; height: number }> {
 
 export function MapsView() {
   const { mapId, openMap } = useUi();
+  // Phones: Back leaves a map for the list of maps.
+  useBackHandler(!!mapId, () => openMap(null));
   const maps = useMaps();
   const [adding, setAdding] = useState(false);
 
@@ -34,9 +37,9 @@ export function MapsView() {
   }
 
   return (
-    <div className="h-full overflow-y-auto px-10 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-display">Maps</h1>
+    <div className="h-full overflow-y-auto px-4 sm:px-10 py-5 sm:py-8">
+      <div className="flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2">
+        <h1 className="text-2xl sm:text-display">Maps</h1>
         <Button onClick={() => setAdding(true)}>
           <ImagePlus className="size-4" /> Add a map
         </Button>

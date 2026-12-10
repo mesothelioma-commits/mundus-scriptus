@@ -59,6 +59,7 @@
   --radius-card: var(--wb-radius-card);
   --radius-panel: var(--wb-radius-panel);
   --radius-full: 9999px;
+  --radius-sheet: var(--wb-sheet-radius);
 
   --shadow-*: initial;
   --shadow-pop: var(--wb-shadow-pop);
@@ -70,7 +71,20 @@
   --width-sidebar: var(--wb-sidebar-width);
   --width-panel: var(--wb-panel-width);
   --width-measure: var(--wb-ms-measure);
+  --width-rail: var(--wb-rail-width);
+  --width-drawer: var(--wb-drawer-width);
 }
+
+/*
+ * Screen and pointer variants. Widths use Tailwind's own breakpoints (`sm` 40rem = phones end,
+ * `lg` 64rem = desktop layout starts); these add what Tailwind lacks. See ui/src/lib/layout.ts.
+ *   touch:  a finger is the main pointer (bigger targets, no hover-only controls)
+ *   short:  a phone on its side, or any very low window
+ *   fold:   a foldable reporting two screens side by side (the hinge between them)
+ */
+@custom-variant touch (@media (pointer: coarse));
+@custom-variant short (@media (max-height: 31.25rem));
+@custom-variant fold (@media (horizontal-viewport-segments: 2));
 
 @layer base {
   html {
@@ -82,8 +96,19 @@
   #root {
     height: 100%;
   }
+  /* Phones: the visible height, which changes as the browser's own bars show and hide. */
+  #root {
+    height: 100dvh;
+  }
+
+  html {
+    /* Phones in landscape must not enlarge text by themselves. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
 
   body {
+    -webkit-tap-highlight-color: transparent;
     background: var(--wb-bg);
     color: var(--wb-ink);
     font-family: var(--wb-font-ui);
@@ -117,6 +142,16 @@
   :focus-visible {
     outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
+  }
+
+  /* Phones zoom into any text box set smaller than 16px when it gets focus. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea,
+    .field {
+      font-size: max(var(--wb-text-base), 16px);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -228,6 +263,12 @@
     margin-inline: auto;
     padding: 2.5rem var(--ms-pad) 40vh;
     max-width: calc(var(--ms-measure) + 2 * var(--ms-pad));
+  }
+  /* Phones on their side: start the text near the top. */
+  @media (max-height: 31.25rem) {
+    .ms-page {
+      padding-top: 1rem;
+    }
   }
   .ms-page[data-width='full'] {
     max-width: none;
@@ -641,4 +682,67 @@
   left: 50%;
   height: 1.25rem;
   border-left: var(--wb-border-width) solid var(--wb-line-strong);
+}
+
+/* Phones: safe areas (notches, rounded corners, the home bar) and sheets */
+@layer components {
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .safe-x {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .safe-left {
+    padding-left: env(safe-area-inset-left);
+  }
+
+  /* A bigger invisible tap area around a small control, without moving anything. */
+  @media (pointer: coarse) {
+    .tap-slop {
+      position: relative;
+    }
+    .tap-slop::after {
+      content: '';
+      position: absolute;
+      inset: -0.5rem;
+    }
+  }
+
+  .sheet-content[data-state='open'][data-side='bottom'] {
+    animation: sheet-up 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .sheet-content[data-state='open'][data-side='left'] {
+    animation: sheet-left 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .sheet-content[data-state='open'][data-side='right'] {
+    animation: sheet-right 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .sheet-content[data-state='open'][data-side='full'] {
+    animation: fade-in 160ms ease-out;
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes sheet-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  /* Phones: dialogs rise from the bottom instead of appearing in the middle. */
+  @media (width < 40rem) {
+    .dialog-content[data-state='open'] {
+      animation: sheet-up 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+  }
 }

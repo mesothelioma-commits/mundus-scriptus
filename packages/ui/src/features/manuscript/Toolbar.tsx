@@ -35,12 +35,15 @@ export function Toolbar({
   onComment,
   layout,
   onLayout,
+  leading,
 }: {
   editor: Editor;
   onFind: () => void;
   onComment: () => void;
   layout: BookLayout;
   onLayout: (l: BookLayout) => void;
+  /** Placed first (on small screens: the button that opens the binder). */
+  leading?: ReactNode;
 }) {
   const s = useEditorState({
     editor,
@@ -64,7 +67,14 @@ export function Toolbar({
   const chain = () => editor.chain().focus();
 
   return (
-    <div role="toolbar" aria-label="Formatting" className="flex flex-wrap items-center gap-0.5">
+    // Phones: one row that scrolls sideways, so the page keeps its height.
+    <div
+      role="toolbar"
+      aria-label="Formatting"
+      data-scroll-x
+      className="flex items-center gap-0.5 max-lg:-mx-1 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:px-1 max-lg:[scrollbar-width:none] lg:flex-wrap"
+    >
+      {leading}
       <FormatMenu editor={editor} layout={layout} onLayout={onLayout} />
       <Tool
         label="Bold"
@@ -193,7 +203,7 @@ function HighlightMenu() {
                 aria-label="Name highlighting"
                 onMouseDown={(e) => e.preventDefault()}
                 className={cn(
-                  'flex size-7 items-center justify-center rounded-control transition-colors [&_svg]:size-4',
+                  'flex size-7 shrink-0 items-center justify-center rounded-control transition-colors [&_svg]:size-4 touch:size-10 touch:[&_svg]:size-5',
                   detectNames
                     ? 'bg-accent-soft text-accent'
                     : 'text-muted hover:bg-bg hover:text-ink',
@@ -244,7 +254,7 @@ function HighlightMenu() {
 }
 
 function Divider() {
-  return <span aria-hidden className="mx-1 h-5 w-px bg-line" />;
+  return <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />;
 }
 
 function Tool({
@@ -273,7 +283,7 @@ function Tool({
           onMouseDown={(e) => e.preventDefault()}
           onClick={onClick}
           className={cn(
-            'flex size-7 items-center justify-center rounded-control transition-colors [&_svg]:size-4',
+            'flex size-7 shrink-0 items-center justify-center rounded-control transition-colors [&_svg]:size-4 touch:size-10 touch:[&_svg]:size-5',
             active ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-bg hover:text-ink',
             'disabled:opacity-40',
           )}

@@ -53,11 +53,11 @@ export function TemplateManager({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="px-8 py-6">
+    <div className="px-4 sm:px-8 py-6">
       <Button variant="quiet" size="sm" onClick={onDone}>
         <ArrowLeft className="size-4" /> Back to entries
       </Button>
-      <h1 className="mt-2 text-display">Entry types and fields</h1>
+      <h1 className="mt-2 text-2xl sm:text-display">Entry types and fields</h1>
       <p className="mt-1 max-w-[40rem] text-muted">
         Each type has its own fields. Change them to fit your world: add a “Patron deity” to
         settlements, or a whole new type for spaceships or spells.

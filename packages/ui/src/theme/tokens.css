@@ -121,4 +121,14 @@
   --wb-sidebar-width: 12.5rem;
   --wb-panel-width: 20rem;
   --wb-statusbar-height: 1.875rem;
+
+  /* Small screens and touch (not in Appearance: they follow the screen, not taste) */
+  --wb-rail-width: 5.5rem; /* icon rail on medium screens (foldables, tablets) */
+  --wb-appbar-height: 3rem; /* top bar on phones */
+  --wb-tabbar-height: 3.5rem; /* bottom tabs on phones */
+  --wb-touch-target: 2.75rem; /* smallest comfortable tap target (44px) */
+  --wb-sheet-radius: 1rem;
+  --wb-sheet-max-height: 88dvh;
+  --wb-drawer-width: min(20rem, 86vw);
+  --wb-scrim: color-mix(in oklab, var(--wb-ink) 35%, transparent);
 }

@@ -42,7 +42,7 @@ export function NetworkView() {
   const status = useHostStatus({ live: true });
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-[46rem] px-8 py-8">
+      <div className="mx-auto max-w-[46rem] px-4 sm:px-8 py-5 sm:py-8">
         <h1 className="text-2xl">Network sharing</h1>
         <p className="mt-1 text-sm text-muted">
           Use Mundus Scriptus from other devices, in their web browser, while this computer has it
@@ -446,7 +446,7 @@ function DevicesSection({ status }: { status: HostStatus }) {
 
   return (
     <section className="mt-10 border-t pt-8 pb-8" aria-labelledby="net-devices">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
         <h2 id="net-devices" className="text-lg">
           Signed-in devices
         </h2>

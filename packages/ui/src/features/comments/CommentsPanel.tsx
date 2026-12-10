@@ -49,7 +49,7 @@ export function CommentsPanel() {
 
   return (
     <div className="p-2">
-      <div className="flex items-center justify-between gap-2 px-1 pb-2">
+      <div className="flex items-center justify-between gap-2 px-1 pb-2 max-sm:flex-wrap max-sm:gap-y-2">
         <Segmented
           label="Which comments"
           value={scope}

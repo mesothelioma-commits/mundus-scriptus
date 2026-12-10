@@ -20,6 +20,7 @@ import { toastError } from '@/components/ui/Toast';
 import { useEntryDraft } from '@/features/codex/useEntryDraft';
 import { DateInput } from './DateInput';
 import { useManuscriptLabels } from '@/features/manuscript/labels';
+import { SidePane } from '@/components/ui/SidePane';
 
 /** Edit one event: when it happened, who and where, and which scenes tell it. */
 export function EventPanel({
@@ -91,7 +92,14 @@ export function EventPanel({
   );
 
   return (
-    <aside aria-label="Event" className="flex w-[26rem] shrink-0 flex-col border-l bg-panel">
+    <SidePane
+      open
+      onOpenChange={(o) => !o && onClose()}
+      ownHeader
+      title="Event"
+      ariaLabel="Event"
+      className="flex w-[26rem] shrink-0 flex-col border-l bg-panel"
+    >
       <div className="flex items-center gap-2 border-b px-4 py-2">
         <input
           aria-label="Event name"
@@ -266,7 +274,7 @@ export function EventPanel({
         confirmLabel="Delete event"
         onConfirm={() => remove.mutate(draft.id, { onSuccess: onClose, onError: toastError })}
       />
-    </aside>
+    </SidePane>
   );
 }
 

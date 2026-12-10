@@ -111,6 +111,18 @@ export function EntityOverlay({
     };
   }, [editor, showInPanel]);
 
+  // Touch screens have no "pointer left the card": a tap anywhere else closes it.
+  useEffect(() => {
+    if (!hover) return;
+    const away = (e: PointerEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('[role="tooltip"], .entity-mention, .entity-detected')) return;
+      setHover(null);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [hover]);
+
   /** Document range covered by a hovered element. */
   const rangeOf = (el: HTMLElement) => {
     const from = editor.view.posAtDOM(el, 0);
@@ -285,7 +297,7 @@ function HoverCard({
   onUnlink: () => void;
   onMute: () => void;
 }) {
-  const width = 304;
+  const width = Math.min(304, window.innerWidth - 16);
   const left = Math.max(8, Math.min(hover.rect.left, window.innerWidth - width - 8));
   const below = hover.rect.bottom + 8;
   const style: React.CSSProperties =

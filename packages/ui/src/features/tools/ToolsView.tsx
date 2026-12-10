@@ -11,6 +11,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { TOOL_IDS, type ToolId } from '@wb/core/shared';
+import { useBackHandler } from '@/lib/back';
 import { useUi } from '@/app/store';
 import { useSetWorldTools, useToolsOff } from '@/lib/queries';
 import { cn } from '@/lib/cn';
@@ -95,6 +96,8 @@ const TOOLS: { id: ToolId; label: string; description: string; icon: ReactNode; 
 
 export function ToolsView() {
   const { tool, openTool } = useUi();
+  // Phones: Back leaves a tool for the list of tools.
+  useBackHandler(!!tool, () => openTool(null));
   const tools = useToolsOff();
   const setTools = useSetWorldTools();
   const off = new Set(tools.disabled);
@@ -118,15 +121,15 @@ export function ToolsView() {
     );
 
   return (
-    <div className="h-full overflow-y-auto px-10 py-8">
-      <h1 className="text-display">Tools</h1>
+    <div className="h-full overflow-y-auto px-4 sm:px-10 py-5 sm:py-8">
+      <h1 className="text-2xl sm:text-display">Tools</h1>
       <p className="mt-1 max-w-[40rem] text-muted">
         Builders for the systems that make a world hold together. Everything you make here is part
         of your codex. Switch off the ones this world doesn’t need: their entry types and fields
         stop appearing in the codex, in entry pages and in pickers. Nothing is deleted, and
         switching a tool back on brings it all back.
       </p>
-      <ul className="mt-8 grid max-w-[60rem] grid-cols-2 gap-4">
+      <ul className="mt-8 grid max-w-[60rem] grid-cols-1 gap-4 max-sm:mt-5 sm:grid-cols-2">
         {TOOLS.map((t) => {
           const used = !isOff(t.id);
           return (

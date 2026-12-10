@@ -22,7 +22,7 @@ export function PeopleTab({ detail, draft }: { detail: MagicSystemDetail; draft:
   const common = { entries: entries.data ?? [], templates: templates.data ?? [] };
 
   return (
-    <div className="mx-auto max-w-[56rem] px-8 py-6">
+    <div className="mx-auto max-w-[56rem] px-4 sm:px-8 py-6">
       {detail.schools.map((s) => (
         <Group
           key={s.id}
@@ -73,7 +73,7 @@ function Group({
 }) {
   return (
     <section className="mb-8">
-      <div className="mb-2 flex items-center justify-between gap-4 border-b pb-1.5">
+      <div className="mb-2 flex items-center justify-between gap-4 border-b pb-1.5 max-sm:flex-wrap max-sm:gap-y-2">
         <div>
           <h3 className="text-lg">{title}</h3>
           <p className="text-sm text-muted">{help}</p>

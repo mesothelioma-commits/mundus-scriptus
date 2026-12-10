@@ -48,6 +48,7 @@ import { useEntryDraft } from '@/features/codex/useEntryDraft';
 import { DateInput } from '@/features/timeline/DateInput';
 import { OfficeHolders } from './OfficePanel';
 import { OrgChart } from './OrgChart';
+import { SidePane } from '@/components/ui/SidePane';
 
 export function GovernmentTool() {
   const { governmentId, openGovernment, openTool } = useUi();
@@ -59,12 +60,12 @@ export function GovernmentTool() {
   }
 
   return (
-    <div className="h-full overflow-y-auto px-10 py-8">
+    <div className="h-full overflow-y-auto px-4 sm:px-10 py-5 sm:py-8">
       <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
         <ArrowLeft className="size-4" /> Tools
       </Button>
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <h1 className="text-display">Governments</h1>
+      <div className="mt-2 flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2">
+        <h1 className="text-2xl sm:text-display">Governments</h1>
         <Button onClick={() => setCreating(true)}>
           <Plus className="size-4" /> New government
         </Button>
@@ -245,14 +246,14 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
   return (
     <div className="flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b bg-surface px-8 pt-3">
+        <header className="border-b bg-surface px-4 sm:px-8 pt-3">
           <Button variant="quiet" size="sm" onClick={onBack}>
             <ArrowLeft className="size-4" /> Governments
           </Button>
           <div className="mt-1 flex items-center gap-4">
             <Portrait shape="shield" name={data.government.name} size="3rem" />
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-display">{data.government.name}</h1>
+              <h1 className="truncate text-2xl sm:text-display">{data.government.name}</h1>
               <div className="text-sm text-muted">
                 {typeof data.government.fields.system === 'string'
                   ? data.government.fields.system
@@ -320,7 +321,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
           {tab === 'succession' && <Succession government={data.government} events={events} />}
           {tab === 'laws' && calendar && <Laws government={data.government} calendar={calendar} />}
           {tab === 'check' && (
-            <div className="mx-auto max-w-[48rem] px-8 py-6">
+            <div className="mx-auto max-w-[48rem] px-4 sm:px-8 py-6">
               <p className="mb-4 text-muted">
                 Contradictions and gaps. Deaths come from Death events on the timeline.
               </p>
@@ -353,7 +354,14 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
       </div>
 
       {selectedOffice && calendar && (
-        <aside aria-label="Office" className="flex w-[27rem] shrink-0 flex-col border-l bg-panel">
+        <SidePane
+          open
+          onOpenChange={(o) => !o && setSelected(null)}
+          ownHeader
+          title="Office"
+          ariaLabel="Office"
+          className="flex w-[27rem] shrink-0 flex-col border-l bg-panel"
+        >
           <div className="flex justify-end border-b px-2 py-1.5">
             <Button
               variant="quiet"
@@ -378,7 +386,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
               onDeleted={() => setSelected(null)}
             />
           </div>
-        </aside>
+        </SidePane>
       )}
 
       <AddOfficeDialog
@@ -473,7 +481,7 @@ function HoldersTable({
 }) {
   const fmt = (d: number | null) => (d === null ? 'Unknown' : formatDate(calendar.def, d, 'year'));
   return (
-    <div className="px-8 py-6">
+    <div className="px-4 sm:px-8 py-6">
       <div className="overflow-x-auto rounded-card border bg-surface">
         <table className="w-full text-left text-sm">
           <thead className="border-b text-muted">
@@ -537,7 +545,7 @@ function Succession({ government, events }: { government: Entry; events: Entry[]
     save(next);
   };
   return (
-    <div className="mx-auto max-w-[40rem] px-8 py-6">
+    <div className="mx-auto max-w-[40rem] px-4 sm:px-8 py-6">
       <p className="mb-1 text-muted">
         Who inherits, in order.{' '}
         {typeof draft.fields.succession === 'string' && (
@@ -617,8 +625,8 @@ function Laws({ government, calendar }: { government: Entry; calendar: Calendar 
       { id: crypto.randomUUID(), title: '', text: '', enacted: null, status: 'In force' },
     ]);
   return (
-    <div className="mx-auto max-w-[52rem] px-8 py-6">
-      <div className="mb-4 flex items-start justify-between gap-4">
+    <div className="mx-auto max-w-[52rem] px-4 sm:px-8 py-6">
+      <div className="mb-4 flex items-start justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2">
         <p className="text-muted">
           The laws that matter to your story: what is forbidden, who may do what, and what it costs
           to break them.

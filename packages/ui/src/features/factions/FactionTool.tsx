@@ -48,12 +48,12 @@ export function FactionTool() {
     return <Workspace key={factionId} id={factionId} onBack={() => openFaction(null)} />;
 
   return (
-    <div className="h-full overflow-y-auto px-10 py-8">
+    <div className="h-full overflow-y-auto px-4 sm:px-10 py-5 sm:py-8">
       <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
         <ArrowLeft className="size-4" /> Tools
       </Button>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-display">Factions</h1>
+        <h1 className="text-2xl sm:text-display">Factions</h1>
         <div className="flex items-center gap-3">
           {list.length > 1 && (
             <Segmented
@@ -259,7 +259,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="border-b bg-surface px-8 pt-3">
+      <header className="border-b bg-surface px-4 sm:px-8 pt-3">
         <Button
           variant="quiet"
           size="sm"
@@ -275,7 +275,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
             size="3rem"
           />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-display">{faction.name}</h1>
+            <h1 className="truncate text-2xl sm:text-display">{faction.name}</h1>
             <div className="text-sm text-muted">
               {[
                 kindOf(faction) || 'Faction',
@@ -387,8 +387,8 @@ function Members({
     add.mutate({ id: faction.id, entryId, status: 'Active' }, { onError: toastError });
 
   return (
-    <div className="mx-auto max-w-[56rem] px-8 py-6">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="mx-auto max-w-[56rem] px-4 sm:px-8 py-6">
+      <div className="mb-3 flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
         <h2 className="font-heading text-xl">Members</h2>
         <EntryPicker
           type="character"
@@ -511,7 +511,7 @@ function Members({
         </table>
       )}
 
-      <div className="mt-8 mb-3 flex items-center justify-between">
+      <div className="mt-8 mb-3 flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
         <h2 className="font-heading text-xl">Within {faction.name}</h2>
         <Button variant="secondary" size="sm" onClick={onAddSub}>
           <Plus className="size-4" /> New faction within
@@ -547,12 +547,12 @@ function Relations({ faction, factions }: { faction: Entry; factions: Entry[] })
   const others = factions.filter((f) => f.id !== faction.id);
   if (!others.length)
     return (
-      <p className="mx-auto max-w-[48rem] px-8 py-6 text-muted">
+      <p className="mx-auto max-w-[48rem] px-4 sm:px-8 py-6 text-muted">
         Make another faction to say how they stand with {faction.name}.
       </p>
     );
   return (
-    <div className="mx-auto max-w-[56rem] px-8 py-6">
+    <div className="mx-auto max-w-[56rem] px-4 sm:px-8 py-6">
       <p className="mb-4 text-sm text-muted">
         How {faction.name} stands with each faction. Setting one here sets the other side too: if{' '}
         {faction.name} is overlord of a faction, that faction is its vassal.

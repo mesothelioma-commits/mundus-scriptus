@@ -51,6 +51,7 @@ import { toast, toastError } from '@/components/ui/Toast';
 import { AutoText } from '../AutoText';
 import { EntryChips } from '../EntrySlots';
 import { SendToEntry, type SendItem } from './SendToEntry';
+import { ListPane } from '@/components/ui/SidePane';
 
 /** Find a character: their core, an interview answered in their voice, and how they sound. */
 export function CharacterWorkshop() {
@@ -67,8 +68,12 @@ export function CharacterWorkshop() {
   const current = list.find((c) => c.id === brainstormCharacterId);
 
   return (
-    <div className="flex h-full min-h-0">
-      <aside className="w-[16rem] shrink-0 overflow-y-auto border-r bg-surface p-2">
+    <div className="flex h-full min-h-0 max-lg:flex-col">
+      <ListPane
+        label="Characters"
+        current={current?.name}
+        className="w-[16rem] shrink-0 overflow-y-auto border-r bg-surface p-2"
+      >
         <h2 className="px-2 pt-1 pb-2 font-ui text-sm font-medium text-muted">Characters</h2>
         {list.length === 0 && (
           <p className="px-2 text-sm text-muted">
@@ -95,8 +100,8 @@ export function CharacterWorkshop() {
             </li>
           ))}
         </ul>
-      </aside>
-      <div className="min-w-0 flex-1 overflow-y-auto px-8 py-6">
+      </ListPane>
+      <div className="min-w-0 flex-1 overflow-y-auto px-4 sm:px-8 py-6">
         {current ? (
           workshops.data && (
             <WorkshopFor
@@ -439,7 +444,7 @@ function Interview({ entry, data, set }: { entry: Entry; data: Workshop; set: Se
 
       {ordered.length > 0 && (
         <section className="mt-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
             <div>
               <h3 className="font-ui text-sm font-medium text-muted">What {entry.name} said</h3>
               <p className="text-xs text-muted">
@@ -528,7 +533,7 @@ function Voice({ entry, data, set }: { entry: Entry; data: Workshop; set: SetFn 
       )}
 
       <section className="mt-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
           <div>
             <h3 className="font-heading text-lg">Same moment, many voices</h3>
             <p className="text-sm text-muted">

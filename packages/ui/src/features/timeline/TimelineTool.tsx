@@ -91,12 +91,12 @@ export function TimelineTool() {
   return (
     <div className="flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b bg-surface px-6 pt-3 pb-2">
+        <header className="border-b bg-surface px-6 pt-3 pb-2 max-sm:px-3">
           <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
             <ArrowLeft className="size-4" /> Tools
           </Button>
           <div className="mt-1 flex flex-wrap items-center gap-3">
-            <h1 className="mr-2 text-display">Timeline</h1>
+            <h1 className="mr-2 text-2xl sm:text-display">Timeline</h1>
             <Segmented<View>
               label="View"
               value={view}
@@ -110,7 +110,7 @@ export function TimelineTool() {
                 },
               ]}
             />
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center gap-2 max-sm:ml-0">
               <Select
                 aria-label="Calendar"
                 value={calendar.id}
@@ -268,7 +268,7 @@ function EventList({
     );
   });
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+    <div className="min-h-0 flex-1 overflow-y-auto px-6 max-sm:px-3 py-4">
       <table className="w-full text-left text-sm">
         <thead className="border-b text-muted">
           <tr>
@@ -331,7 +331,7 @@ function ContinuityList({
 }) {
   const name = (id: string) => events.find((e) => e.id === id)?.name ?? '';
   return (
-    <div className="mx-auto w-full max-w-[48rem] min-h-0 flex-1 overflow-y-auto px-6 py-5">
+    <div className="mx-auto w-full max-w-[48rem] min-h-0 flex-1 overflow-y-auto px-6 max-sm:px-3 py-5">
       <p className="mb-4 text-muted">
         Problems readers tend to notice. Births, deaths, places and exact dates make these checks
         possible.

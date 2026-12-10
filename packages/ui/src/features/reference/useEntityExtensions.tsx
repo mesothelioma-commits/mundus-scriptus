@@ -149,7 +149,8 @@ export function useEntityExtensions(): {
             if (!el || !rect) return;
             el.style.position = 'fixed';
             el.style.zIndex = '50';
-            el.style.left = `${Math.min(rect.left, window.innerWidth - 320)}px`;
+            el.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 320))}px`;
+            el.style.maxWidth = `${window.innerWidth - 16}px`;
             const below = rect.bottom + 6;
             const height = el.offsetHeight || 280;
             el.style.top = `${below + height > window.innerHeight ? rect.top - height - 6 : below}px`;

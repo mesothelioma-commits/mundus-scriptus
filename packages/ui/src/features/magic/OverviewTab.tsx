@@ -54,7 +54,7 @@ export function OverviewTab({ draft }: { draft: Draft }) {
     typeof draft.draft.fields[k] === 'string' ? (draft.draft.fields[k] as string) : '';
 
   return (
-    <div className="mx-auto max-w-[56rem] px-8 py-6">
+    <div className="mx-auto max-w-[56rem] px-4 sm:px-8 py-6">
       <FieldRow label="In a sentence" help="Shown on hover cards when you mention this system.">
         {(id) => (
           <Textarea

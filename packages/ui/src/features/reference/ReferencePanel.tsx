@@ -11,6 +11,7 @@ import {
   useToolsOff,
 } from '@/lib/queries';
 import { useUi } from '@/app/store';
+import { useLayout } from '@/lib/layout';
 import { Button } from '@/components/ui/Button';
 import { Portrait } from '@/components/ui/Portrait';
 import { ResizeHandle } from '@/components/ui/ResizeHandle';
@@ -21,7 +22,14 @@ import { CommentsPanel } from '@/features/comments/CommentsPanel';
 import { PlanPanel } from '@/features/brainstorm/scene/PlanPanel';
 
 /** Everything about the world, one glance from the manuscript. */
-export function ReferencePanel({ worldId }: { worldId: string }) {
+export function ReferencePanel({
+  worldId,
+  inSheet = false,
+}: {
+  worldId: string;
+  /** Shown inside a sheet on small screens: fills it, no width or resize handle of its own. */
+  inSheet?: boolean;
+}) {
   const {
     panelEntryId,
     showInPanel,
@@ -33,6 +41,7 @@ export function ReferencePanel({ worldId }: { worldId: string }) {
     panelWidth,
     setPanelWidth,
   } = useUi();
+  const { fold, size } = useLayout();
   const openComments = (useComments().data ?? []).filter((c) => !c.resolved).length;
   const planOn = !useToolsOff().disabled.includes('brainstorm');
   const tab = area !== 'manuscript' || (panelTab === 'plan' && !planOn) ? 'reference' : panelTab;
@@ -54,18 +63,33 @@ export function ReferencePanel({ worldId }: { worldId: string }) {
   return (
     <aside
       aria-label="Reference panel"
-      className="relative flex w-panel shrink-0 flex-col border-l bg-panel"
-      style={panelWidth ? { width: panelWidth, maxWidth: '35vw' } : undefined}
+      className={
+        inSheet
+          ? 'flex h-full min-h-[60dvh] flex-col bg-panel'
+          : 'relative flex w-panel shrink-0 flex-col border-l bg-panel'
+      }
+      style={
+        inSheet
+          ? undefined
+          : fold && size !== 'expanded'
+            ? // A foldable opened flat: the panel fills the second screen.
+              { width: `calc(100vw - ${fold.end}px)`, maxWidth: 'none' }
+            : panelWidth
+              ? { width: panelWidth, maxWidth: '35vw' }
+              : undefined
+      }
     >
-      <ResizeHandle
-        label="Resize reference panel"
-        side="left"
-        width={panelWidth}
-        min={224}
-        max={640}
-        onChange={setPanelWidth}
-        onReset={() => setPanelWidth(null)}
-      />
+      {!inSheet && !fold && (
+        <ResizeHandle
+          label="Resize reference panel"
+          side="left"
+          width={panelWidth}
+          min={224}
+          max={640}
+          onChange={setPanelWidth}
+          onReset={() => setPanelWidth(null)}
+        />
+      )}
       {area === 'manuscript' && (
         <div className="border-b px-2 pt-2 pb-2">
           <Segmented
@@ -142,7 +166,7 @@ export function ReferencePanel({ worldId }: { worldId: string }) {
               </section>
             ) : panelEntryId ? (
               <div>
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-panel px-2 py-1.5">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-panel px-2 py-1.5 max-sm:flex-wrap max-sm:gap-y-2">
                   <Button variant="quiet" size="sm" onClick={() => showInPanel(null)}>
                     <ArrowLeft className="size-4" /> Back
                   </Button>

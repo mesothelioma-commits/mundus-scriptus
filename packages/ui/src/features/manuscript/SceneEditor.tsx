@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
@@ -35,25 +35,37 @@ export function SceneEditor({
   sceneId,
   book,
   onSaveState,
+  toolbarLeading,
 }: {
   sceneId: string;
   book: BinderBook;
   onSaveState: (s: SaveState) => void;
+  /** Placed at the start of the toolbar (the binder button on small screens). */
+  toolbarLeading?: ReactNode;
 }) {
   const scene = useScene(sceneId);
   if (scene.isPending) return <div className="flex-1" aria-busy="true" />;
   if (scene.isError) return <div className="p-8 text-danger">{scene.error.message}</div>;
-  return <LoadedEditor scene={scene.data} book={book} onSaveState={onSaveState} />;
+  return (
+    <LoadedEditor
+      scene={scene.data}
+      book={book}
+      onSaveState={onSaveState}
+      toolbarLeading={toolbarLeading}
+    />
+  );
 }
 
 function LoadedEditor({
   scene,
   book,
   onSaveState,
+  toolbarLeading,
 }: {
   scene: Scene;
   book: BinderBook;
   onSaveState: (s: SaveState) => void;
+  toolbarLeading?: ReactNode;
 }) {
   const qc = useQueryClient();
   const editorWidth = useUi((s) => s.editorWidth);
@@ -110,8 +122,9 @@ function LoadedEditor({
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-writing-area>
-      <div className="border-b bg-surface px-4 py-1.5">
+      <div className="border-b bg-surface px-4 py-1.5 max-sm:px-2 short:py-0.5">
         <Toolbar
+          leading={toolbarLeading}
           editor={editor}
           onFind={() => setFindOpen(true)}
           onComment={() => startComment(editor, scene.id)}
@@ -174,7 +187,7 @@ function SceneHeader({ scene, editor }: { scene: SceneMeta; editor: Editor }) {
   };
 
   return (
-    <header className="mb-8 font-ui text-base">
+    <header className="mb-8 font-ui text-base max-sm:mb-5">
       <p className="mb-1 text-sm font-medium tracking-wide text-muted" data-testid="scene-place">
         {labels.chapter.get(scene.chapterId)}
         {labels.sceneNumber.has(scene.id) && ` · Scene ${labels.sceneNumber.get(scene.id)}`}
@@ -192,7 +205,7 @@ function SceneHeader({ scene, editor }: { scene: SceneMeta; editor: Editor }) {
             editor.commands.focus('start');
           }
         }}
-        className="w-full bg-transparent font-heading text-display font-medium tracking-tight outline-none placeholder:text-muted"
+        className="w-full bg-transparent font-heading text-2xl font-medium short:text-2xl sm:text-display tracking-tight outline-none placeholder:text-muted"
         style={{ fontVariationSettings: '"opsz" 48' }}
       />
       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">

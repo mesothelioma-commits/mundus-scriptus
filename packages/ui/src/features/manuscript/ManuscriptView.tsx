@@ -11,6 +11,10 @@ import { useOpenScene } from '@/features/drafts/openScene';
 import { sessionWords, useSession } from './session';
 import type { SaveState } from './useAutosave';
 import { GoalStatus } from '@/features/goals/GoalStatus';
+import { PanelLeft } from 'lucide-react';
+import { useLayout } from '@/lib/layout';
+import { Sheet } from '@/components/ui/Sheet';
+import { useManuscriptLabels } from './labels';
 
 const SAVE_LABEL: Record<SaveState, string> = {
   saved: 'Saved',
@@ -33,6 +37,10 @@ function ManuscriptWorkspace() {
   const baseline = useSession((s) => s.baseline);
   const epoch = useOpenScene((s) => s.epoch);
   const [saveState, setSaveState] = useState<SaveState>('saved');
+  // Below the desktop layout the binder slides in from the left when asked for.
+  const binderAsDrawer = useLayout().size !== 'expanded';
+  const labels = useManuscriptLabels();
+  const [binderOpen, setBinderOpen] = useState(false);
   const books = useMemo(() => binder.data ?? [], [binder.data]);
 
   const location = useMemo(() => locate(books, sceneId), [books, sceneId]);
@@ -91,16 +99,47 @@ function ManuscriptWorkspace() {
 
   return (
     <div className="flex h-full min-h-0">
-      <Binder words={latest} />
+      {binderAsDrawer ? (
+        <Sheet open={binderOpen} onOpenChange={setBinderOpen} title="Binder" side="left" hideHeader>
+          <Binder words={latest} inDrawer onPicked={() => setBinderOpen(false)} />
+        </Sheet>
+      ) : (
+        <Binder words={latest} />
+      )}
       {binder.isPending ? null : location ? (
         <SceneEditor
           key={`${location.scene.id}:${epoch}`}
           sceneId={location.scene.id}
           book={location.book}
           onSaveState={setSaveState}
+          toolbarLeading={
+            binderAsDrawer && (
+              <button
+                type="button"
+                onClick={() => setBinderOpen(true)}
+                aria-label="Binder: chapters and scenes"
+                className="mr-1 flex h-7 shrink-0 items-center gap-1.5 rounded-control border px-2 text-sm text-muted hover:text-ink touch:h-10"
+              >
+                <PanelLeft className="size-4" />
+                <span className="max-w-[9rem] truncate">
+                  {labels.chapter.get(location.chapter.id) ?? 'Scenes'}
+                </span>
+              </button>
+            )
+          }
         />
       ) : (
         <div className="flex-1">
+          {binderAsDrawer && (
+            <button
+              type="button"
+              onClick={() => setBinderOpen(true)}
+              className="m-3 flex items-center gap-1.5 rounded-control border px-3 py-2 text-sm"
+            >
+              <PanelLeft className="size-4" />
+              Binder
+            </button>
+          )}
           <EmptyState title="No scenes yet">
             Add a chapter or scene from the binder to start writing.
           </EmptyState>

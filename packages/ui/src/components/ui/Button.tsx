@@ -11,10 +11,10 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes = {
-  sm: 'h-7 gap-1.5 px-2.5 text-sm',
-  md: 'h-9 gap-2 px-3.5 text-base',
-  icon: 'size-8 justify-center',
-  'icon-sm': 'size-6 justify-center',
+  sm: 'h-7 gap-1.5 px-2.5 text-sm touch:h-9',
+  md: 'h-9 gap-2 px-3.5 text-base touch:h-[var(--wb-touch-target)]',
+  icon: 'size-8 justify-center touch:size-[var(--wb-touch-target)]',
+  'icon-sm': 'size-6 justify-center touch:size-8',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

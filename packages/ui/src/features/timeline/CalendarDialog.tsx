@@ -226,7 +226,7 @@ export function CalendarDialog({
           </li>
         ))}
       </ul>
-      <div className="mt-2 flex items-center justify-between">
+      <div className="mt-2 flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
         <Button
           variant="secondary"
           size="sm"

@@ -166,7 +166,7 @@ function GoalsDialog({
         <div className="mb-6 flex items-end gap-8">
           <div>
             <div className="text-sm text-muted">Today</div>
-            <div className="font-heading text-display tabular-nums">
+            <div className="font-heading text-2xl sm:text-display tabular-nums">
               {s.today.words.toLocaleString()}
             </div>
           </div>

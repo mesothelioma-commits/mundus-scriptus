@@ -85,7 +85,24 @@ device out.
 - Other devices never see or choose folders on the shared computer. Opening a folder, showing a
   world's folder and network settings stay on the computer itself. PDF export opens the
   browser's print dialog (choose "Save as PDF").
-- The app is laid out for a computer screen; it works on a tablet but is cramped on a phone.
+
+### On phones, tablets and foldables
+
+The app rearranges itself for the screen it's on:
+
+- **Phones held upright**: tabs along the bottom (Manuscript, Codex, Tools, Maps, More) and a
+  bar on top with the world menu. The binder slides in from the left; the reference panel, a
+  tool's details and dialogs rise from the bottom. While you type, the tabs step aside for the
+  keyboard. The phone's Back button closes what's open before it leaves the app.
+- **Phones on their side and opened foldables**: a slim icon rail on the left, and a lower
+  toolbar so there's room to write.
+- **Foldables opened flat** (when the browser reports the fold): writing or the tool on one
+  screen, the reference panel or details on the other, split at the hinge.
+- **Touch**: bigger tap targets, a ⋯ button on cards that have a right-click menu, pinch to zoom
+  the timeline and family tree, and "Move to previous/next chapter" in a scene's menu where
+  dragging isn't practical.
+
+On a computer the layout is as before; a narrow window gets the same small-screen layouts.
 
 ### Without a window (home server, NAS, Docker)
 

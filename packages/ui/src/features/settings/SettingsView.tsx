@@ -14,6 +14,9 @@ import { useAppearance, usePreviewTheme } from '@/theme/runtime';
 import { contrastProblems } from '@/theme/contrast';
 import { BUNDLED_FONTS, fontLabel, listSystemFonts, systemFontStack } from '@/theme/fonts';
 import { navigate } from '@/lib/route';
+import { useLayout } from '@/lib/layout';
+import { useBackHandler } from '@/lib/back';
+import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
@@ -26,10 +29,33 @@ export function SettingsView() {
   const app = useAppearance();
   const [selectedId, setSelectedId] = useState(app.activeTheme.id);
   const selected = app.themes.find((t) => t.id === selectedId) ?? app.activeTheme;
+  // Below the desktop layout: the list of themes, then one theme's editor in its place.
+  const wide = useLayout().size === 'expanded';
+  const [editing, setEditing] = useState(false);
+  useBackHandler(!wide && editing, () => setEditing(false));
+  const pick = (id: string) => {
+    setSelectedId(id);
+    setEditing(true);
+  };
+
+  if (!wide && editing) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="shrink-0 border-b bg-surface px-2 py-1">
+          <Button variant="quiet" size="sm" onClick={() => setEditing(false)}>
+            <ArrowLeft className="size-4" /> Themes
+          </Button>
+        </div>
+        <ThemeEditor key={selected.id} theme={selected} onSelect={setSelectedId} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0">
-      <aside className="flex w-[19rem] shrink-0 flex-col border-r bg-surface">
+      <aside
+        className={cn('flex shrink-0 flex-col bg-surface', wide ? 'w-[19rem] border-r' : 'w-full')}
+      >
         <div className="border-b p-4">
           <h1 className="text-2xl">Appearance</h1>
           <p className="mt-1 text-sm text-muted">Applies to every world.</p>
@@ -60,12 +86,12 @@ export function SettingsView() {
                     theme={t}
                     selected={t.id === selected.id}
                     inUse={(mode === 'light' ? app.lightTheme : app.darkTheme).id === t.id}
-                    onSelect={() => setSelectedId(t.id)}
+                    onSelect={() => pick(t.id)}
                   />
                 ))}
             </section>
           ))}
-          <ImportTheme onImported={(t) => setSelectedId(t.id)} />
+          <ImportTheme onImported={(t) => pick(t.id)} />
         </div>
         <div className="border-t p-3">
           <Button variant="quiet" size="sm" onClick={() => navigate('/design')}>
@@ -74,7 +100,7 @@ export function SettingsView() {
         </div>
       </aside>
 
-      <ThemeEditor key={selected.id} theme={selected} onSelect={setSelectedId} />
+      {wide && <ThemeEditor key={selected.id} theme={selected} onSelect={setSelectedId} />}
     </div>
   );
 }
@@ -206,7 +232,7 @@ function ThemeEditor({ theme, onSelect }: { theme: Theme; onSelect: (id: string)
 
   return (
     <section className="flex min-w-0 flex-1 flex-col" aria-label={`Edit ${theme.name}`}>
-      <header className="flex flex-wrap items-center gap-3 border-b bg-surface px-6 py-3">
+      <header className="flex flex-wrap items-center gap-3 border-b bg-surface px-6 py-3 max-sm:px-4">
         {theme.builtIn ? (
           <h2 className="text-xl">{theme.name}</h2>
         ) : (
@@ -214,13 +240,13 @@ function ThemeEditor({ theme, onSelect }: { theme: Theme; onSelect: (id: string)
             aria-label="Theme name"
             value={draft.name}
             onChange={(e) => setLocalDraft({ ...draft, name: e.target.value })}
-            className="h-9 w-[16rem] font-heading text-lg"
+            className="h-9 w-[16rem] font-heading text-lg max-sm:w-full"
           />
         )}
         <span className="text-sm text-muted">
           {theme.mode === 'light' ? 'Light' : 'Dark'} theme
         </span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2 max-sm:ml-0">
           {inUse ? (
             <span className="flex items-center gap-1 text-sm text-accent">
               <Check className="size-4" /> In use
@@ -245,7 +271,7 @@ function ThemeEditor({ theme, onSelect }: { theme: Theme; onSelect: (id: string)
       </header>
 
       {theme.builtIn && (
-        <div className="flex items-center gap-3 border-b bg-accent-soft px-6 py-2.5 text-sm">
+        <div className="flex flex-wrap items-center gap-3 border-b bg-accent-soft px-6 py-2.5 text-sm max-sm:px-4">
           <Lock className="size-4 text-accent" />
           Built-in themes can't be changed. Duplicate this one to make your own version.
           <Button size="sm" className="ml-auto" onClick={duplicate}>
@@ -254,8 +280,12 @@ function ThemeEditor({ theme, onSelect }: { theme: Theme; onSelect: (id: string)
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1">
-        <nav aria-label="Setting groups" className="w-[11rem] shrink-0 border-r p-2">
+      <div className="flex min-h-0 flex-1 max-md:flex-col">
+        <nav
+          aria-label="Setting groups"
+          data-scroll-x
+          className="w-[11rem] shrink-0 border-r p-2 max-md:flex max-md:w-auto max-md:gap-1 max-md:overflow-x-auto max-md:border-r-0 max-md:border-b max-md:[scrollbar-width:none]"
+        >
           {TOKEN_GROUPS.map((g) => (
             <button
               key={g.id}
@@ -263,7 +293,7 @@ function ThemeEditor({ theme, onSelect }: { theme: Theme; onSelect: (id: string)
               onClick={() => setGroup(g.id)}
               aria-current={group === g.id ? 'true' : undefined}
               className={cn(
-                'block w-full rounded-control px-2.5 py-1.5 text-left',
+                'block w-full rounded-control px-2.5 py-1.5 text-left max-md:w-auto max-md:shrink-0 max-md:whitespace-nowrap',
                 group === g.id
                   ? 'bg-surface font-medium shadow-[0_0_0_1px_var(--wb-line)]'
                   : 'text-muted hover:text-ink',
@@ -274,7 +304,7 @@ function ThemeEditor({ theme, onSelect }: { theme: Theme; onSelect: (id: string)
           ))}
         </nav>
 
-        <div className="min-w-0 flex-1 overflow-y-auto px-8 py-6">
+        <div className="min-w-0 flex-1 overflow-y-auto px-4 sm:px-8 py-6">
           {group === 'colors' && problems.length > 0 && (
             <div role="status" className="mb-6 rounded-card border border-warning p-3 text-sm">
               <div className="font-medium">Some text may be hard to read</div>
@@ -309,7 +339,7 @@ function ThemeEditor({ theme, onSelect }: { theme: Theme; onSelect: (id: string)
       </div>
 
       {!theme.builtIn && (
-        <footer className="flex items-center gap-3 border-t bg-surface px-6 py-3">
+        <footer className="flex flex-wrap items-center gap-3 border-t bg-surface px-6 py-3 max-sm:px-4">
           <span className="text-sm text-muted">
             {dirty ? 'Unsaved changes are previewed across the app.' : 'All changes saved.'}
           </span>
@@ -353,8 +383,8 @@ function TokenControl({
 }) {
   const id = `token-${def.key}`;
   return (
-    <div className="grid grid-cols-[13rem_1fr_2rem] items-center gap-4">
-      <label htmlFor={id}>
+    <div className="grid grid-cols-[13rem_1fr_2rem] items-center gap-4 max-sm:grid-cols-[1fr_2rem] max-sm:gap-x-2 max-sm:gap-y-1.5">
+      <label htmlFor={id} className="max-sm:col-span-2">
         <div className="font-medium">{def.label}</div>
         {def.help && <div className="text-xs text-muted">{def.help}</div>}
       </label>
@@ -593,7 +623,7 @@ function ImportTheme({ onImported }: { onImported: (t: Theme) => void }) {
 
 function ManuscriptPreview() {
   return (
-    <div className="mt-8 max-w-[44rem] rounded-panel border bg-surface px-10 py-8">
+    <div className="mt-8 max-w-[44rem] rounded-panel border bg-surface px-4 sm:px-10 py-5 sm:py-8">
       <div className="prose-manuscript">
         <p>
           The salt road ran white beneath the moon, and{' '}

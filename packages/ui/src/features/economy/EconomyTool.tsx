@@ -34,6 +34,7 @@ import { toastError } from '@/components/ui/Toast';
 import { EntryDetail } from '@/features/codex/EntryDetail';
 import { CurrencyEditor, GoodPricing } from './MoneyEditors';
 import { PriceInput } from './PriceInput';
+import { SidePane } from '@/components/ui/SidePane';
 
 type Tab = 'overview' | 'currencies' | 'goods' | 'prices' | 'routes' | 'check';
 
@@ -74,11 +75,11 @@ export function EconomyTool() {
   return (
     <div className="flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b bg-surface px-8 pt-3">
+        <header className="border-b bg-surface px-4 sm:px-8 pt-3">
           <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
             <ArrowLeft className="size-4" /> Tools
           </Button>
-          <h1 className="mt-1 text-display">Economy</h1>
+          <h1 className="mt-1 text-2xl sm:text-display">Economy</h1>
           <nav aria-label="Economy sections" className="mt-3 -mb-px flex gap-1 overflow-x-auto">
             {TABS.map((t) => (
               <button
@@ -219,7 +220,7 @@ export function EconomyTool() {
             />
           )}
           {tab === 'check' && (
-            <div className="mx-auto max-w-[48rem] px-8 py-6">
+            <div className="mx-auto max-w-[48rem] px-4 sm:px-8 py-6">
               <p className="mb-4 text-muted">
                 Loose ends in your economy. Fill them in, or leave them if the story doesn’t need
                 them.
@@ -255,7 +256,14 @@ export function EconomyTool() {
       </div>
 
       {selectedEntry && (
-        <aside aria-label="Selected" className="flex w-[27rem] shrink-0 flex-col border-l bg-panel">
+        <SidePane
+          open
+          onOpenChange={(o) => !o && setSelected(null)}
+          ownHeader
+          title="Selected"
+          ariaLabel="Selected"
+          className="flex w-[27rem] shrink-0 flex-col border-l bg-panel"
+        >
           <div className="flex justify-end border-b px-2 py-1.5">
             <Button
               variant="quiet"
@@ -288,7 +296,7 @@ export function EconomyTool() {
               onDeleted={() => setSelected(null)}
             />
           </div>
-        </aside>
+        </SidePane>
       )}
     </div>
   );
@@ -314,8 +322,8 @@ function EntryTable({
   columns: { label: string; render: (e: Entry) => React.ReactNode }[];
 }) {
   return (
-    <div className="px-8 py-6">
-      <div className="mb-4 flex items-start justify-between gap-4">
+    <div className="px-4 sm:px-8 py-6">
+      <div className="mb-4 flex items-start justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2">
         <p className="max-w-[40rem] text-muted">{help}</p>
         <Button onClick={onAdd}>
           <Plus className="size-4" /> {addLabel}
@@ -388,7 +396,7 @@ function Overview({ data, reference }: { data: EconomyData; reference: Entry | u
     setItems(s.costOfLiving.map((c) => (c.id === id ? { ...c, ...patch } : c)));
 
   return (
-    <div className="mx-auto max-w-[60rem] space-y-10 px-8 py-6">
+    <div className="mx-auto max-w-[60rem] space-y-10 px-4 sm:px-8 py-6">
       <section>
         <h2 className="mb-1 text-xl">Money</h2>
         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -568,7 +576,7 @@ function PricesByPlace({
     );
 
   return (
-    <div className="px-8 py-6">
+    <div className="px-4 sm:px-8 py-6">
       <p className="mb-4 max-w-[44rem] text-muted">
         Local prices in {reference?.name ?? 'the reference currency'}. Places inherit prices from
         the region they are part of.

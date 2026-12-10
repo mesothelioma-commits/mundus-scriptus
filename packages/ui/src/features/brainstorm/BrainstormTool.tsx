@@ -23,7 +23,7 @@ export function BrainstormTool() {
   const { brainstormTab, openBrainstorm, openTool } = useUi();
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex flex-wrap items-center gap-4 border-b bg-surface px-6 py-3">
+      <header className="flex flex-wrap items-center gap-4 border-b bg-surface px-6 py-3 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:px-3 max-sm:py-2">
         <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
           <ArrowLeft className="size-4" /> Tools
         </Button>

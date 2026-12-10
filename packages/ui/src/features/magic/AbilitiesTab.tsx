@@ -49,7 +49,7 @@ export function AbilitiesTab({
   }, [detail.abilities, detail.schools, school, q]);
 
   return (
-    <div className="px-8 py-6">
+    <div className="px-4 sm:px-8 py-6">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Select
           aria-label="Filter by school"

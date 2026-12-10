@@ -57,7 +57,7 @@ export function FindBar({ editor, onClose }: { editor: Editor; onClose: () => vo
             else editor.commands.findNext();
           }
         }}
-        className="h-8 w-[14rem]"
+        className="h-8 w-[14rem] max-sm:w-auto max-sm:min-w-0 max-sm:flex-1 max-sm:basis-[60%]"
       />
       <span className="w-[5rem] text-xs text-muted tabular-nums" aria-live="polite">
         {query ? (find.count ? `${find.current + 1} of ${find.count}` : 'No matches') : ''}
@@ -86,13 +86,13 @@ export function FindBar({ editor, onClose }: { editor: Editor; onClose: () => vo
         />
         Match case
       </label>
-      <span aria-hidden className="mx-1 h-5 w-px bg-line" />
+      <span aria-hidden className="mx-1 h-5 w-px bg-line max-sm:hidden" />
       <Input
         aria-label="Replace with"
         placeholder="Replace with"
         value={replacement}
         onChange={(e) => setReplacement(e.target.value)}
-        className="h-8 w-[14rem]"
+        className="h-8 w-[14rem] max-sm:w-auto max-sm:min-w-0 max-sm:flex-1 max-sm:basis-[60%]"
       />
       <Button
         variant="secondary"

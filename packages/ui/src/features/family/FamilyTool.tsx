@@ -21,6 +21,7 @@ import { Portrait } from '@/components/ui/Portrait';
 import { EntryList, EntryPicker } from '@/components/EntryPicker';
 import { toastError } from '@/components/ui/Toast';
 import { FamilyTree } from './FamilyTree';
+import { ListPane, SidePane } from '@/components/ui/SidePane';
 
 type Relation = 'parent' | 'child' | 'partner' | 'sibling';
 
@@ -40,7 +41,7 @@ export function FamilyTool() {
   const current = groups.find((g) => g.people.includes(people[0] ?? '')) ?? null;
 
   const header = (
-    <div className="flex items-center gap-3 border-b bg-surface px-6 py-2">
+    <div className="flex flex-wrap items-center gap-3 border-b bg-surface px-6 py-2 max-sm:gap-x-2 max-sm:px-3">
       <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
         <ArrowLeft className="size-4" /> Tools
       </Button>
@@ -84,8 +85,13 @@ export function FamilyTool() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {header}
-      <div className="flex min-h-0 flex-1">
-        <nav aria-label="Families" className="w-56 shrink-0 overflow-y-auto border-r bg-panel p-2">
+      <div className="flex min-h-0 flex-1 max-lg:flex-col">
+        <ListPane
+          as="nav"
+          ariaLabel="Families"
+          label="Families"
+          className="w-56 shrink-0 overflow-y-auto border-r bg-panel p-2"
+        >
           <ul className="space-y-1">
             {groups.map((g) => (
               <li key={g.id}>
@@ -112,7 +118,7 @@ export function FamilyTool() {
               </li>
             )}
           </ul>
-        </nav>
+        </ListPane>
         <div className="min-w-0 flex-1">
           <FamilyTree graph={graph} people={people} selected={selected} onSelect={openFamily} />
         </div>
@@ -153,7 +159,14 @@ function PersonPanel({
   const onError = { onError: toastError };
 
   return (
-    <aside aria-label={person.name} className="flex w-[21rem] shrink-0 flex-col border-l bg-panel">
+    <SidePane
+      open
+      onOpenChange={(o) => !o && onClose()}
+      ownHeader
+      title={person.name}
+      ariaLabel={person.name}
+      className="flex w-[21rem] shrink-0 flex-col border-l bg-panel"
+    >
       <div className="flex items-center gap-3 px-4 py-3">
         <Portrait shape="circle" name={person.name} image={assetUrl(person.image)} size="3rem" />
         <div className="min-w-0 flex-1">
@@ -285,7 +298,7 @@ function PersonPanel({
           onClose={() => setAdding(null)}
         />
       )}
-    </aside>
+    </SidePane>
   );
 }
 
@@ -345,7 +358,7 @@ function RelativeGroup({
 }) {
   return (
     <section className="border-t px-4 py-3">
-      <div className="mb-1 flex items-center justify-between">
+      <div className="mb-1 flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
         <h3 className="text-xs font-medium tracking-wide text-muted uppercase">{title}</h3>
         <Button
           variant="quiet"

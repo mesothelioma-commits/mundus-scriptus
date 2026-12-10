@@ -18,6 +18,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { toastError } from '@/components/ui/Toast';
 import { useManuscriptLabels } from '@/features/manuscript/labels';
 import { SceneCardEditor } from './SceneCardEditor';
+import { ListPane } from '@/components/ui/SidePane';
 
 /**
  * Scene cards for every scene in the binder, in order, plus loose ideas for scenes not yet
@@ -74,8 +75,8 @@ export function ScenePlanner() {
   );
 
   return (
-    <div className="flex h-full min-h-0">
-      <aside className="flex w-[18rem] shrink-0 flex-col border-r bg-surface">
+    <div className="flex h-full min-h-0 max-lg:flex-col">
+      <ListPane label="Scenes" className="flex w-[18rem] shrink-0 flex-col border-r bg-surface">
         <div className="min-h-0 flex-1 overflow-y-auto p-2">
           {books.map((book) => (
             <section key={book.id} className="mb-3">
@@ -103,7 +104,7 @@ export function ScenePlanner() {
             </section>
           ))}
           <section className="mt-4 border-t pt-3">
-            <div className="flex items-center justify-between px-2">
+            <div className="flex items-center justify-between px-2 max-sm:flex-wrap max-sm:gap-y-2">
               <h2 className="font-ui text-sm font-medium">Ideas for later</h2>
               <Button variant="quiet" size="sm" onClick={() => newCard(null)}>
                 <Plus className="size-3.5" /> New idea
@@ -118,9 +119,9 @@ export function ScenePlanner() {
             )}
           </section>
         </div>
-      </aside>
+      </ListPane>
 
-      <div className="min-w-0 flex-1 overflow-y-auto px-8 py-6">
+      <div className="min-w-0 flex-1 overflow-y-auto px-4 sm:px-8 py-6">
         {current ? (
           <div className="mx-auto max-w-[56rem]">
             <SceneCardEditor

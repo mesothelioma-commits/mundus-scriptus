@@ -53,7 +53,7 @@ export function TagInput({
           }
         }}
         onBlur={add}
-        className="min-w-[8rem] flex-1 bg-transparent py-0.5 outline-none placeholder:text-muted"
+        className="min-w-[6rem] flex-1 bg-transparent py-0.5 outline-none placeholder:text-muted"
       />
     </div>
   );

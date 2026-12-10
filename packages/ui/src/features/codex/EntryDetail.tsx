@@ -115,7 +115,10 @@ function LoadedEntry({
 
   return (
     <article
-      className={cn('mx-auto w-full', compact ? 'px-4 py-4' : 'max-w-[52rem] px-10 py-8')}
+      className={cn(
+        'mx-auto w-full',
+        compact ? 'px-4 py-4' : 'max-w-[52rem] px-4 sm:px-10 py-5 sm:py-8',
+      )}
       aria-label={draft.name}
     >
       {draft.image && (
@@ -194,7 +197,7 @@ function LoadedEntry({
             onChange={(e) => update({ name: e.target.value })}
             className={cn(
               'w-full bg-transparent font-heading font-medium outline-none',
-              compact ? 'text-xl' : 'text-display',
+              compact ? 'text-xl' : 'text-2xl sm:text-display',
             )}
           />
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
@@ -442,7 +445,7 @@ function Section({
 }) {
   return (
     <section className="mt-8">
-      <div className="mb-3 flex items-center justify-between border-b pb-1.5">
+      <div className="mb-3 flex items-center justify-between border-b pb-1.5 max-sm:flex-wrap max-sm:gap-y-2">
         <h3 className="text-lg">{title}</h3>
         {action}
       </div>

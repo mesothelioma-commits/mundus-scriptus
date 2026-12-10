@@ -25,6 +25,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import {
   ArrowUpRight,
+  PanelRight,
   BookMarked,
   Dices,
   Frame,
@@ -67,6 +68,7 @@ import { EntryPicker } from '@/components/EntryPicker';
 import { NewEntryDialog } from '@/features/codex/CodexView';
 import { AutoText } from '../AutoText';
 import { Sparks } from './Sparks';
+import { useLayout } from '@/lib/layout';
 
 type FlowData = { node: BoardNode };
 type FlowNode = Node<FlowData>;
@@ -214,6 +216,8 @@ function Canvas({ board, toolbar }: { board: Brainstorm<'board'>; toolbar: React
   const [edges, setEdges] = useState<BoardEdge[]>(board.data.edges);
   const [selected, setSelected] = useState<string | null>(null);
   const [sparks, setSparks] = useState(false);
+  const touch = useLayout().touch;
+  const showInPanel = useUi((s) => s.showInPanel);
   const [promoting, setPromoting] = useState<BoardNode | null>(null);
   const [editingEdge, setEditingEdge] = useState<BoardEdge | null>(null);
 
@@ -379,7 +383,7 @@ function Canvas({ board, toolbar }: { board: Brainstorm<'board'>; toolbar: React
 
   return (
     <Ctx.Provider value={ctx}>
-      <div className="flex flex-wrap items-center gap-2 border-b bg-surface px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b bg-surface px-4 py-2 max-sm:gap-1 max-sm:px-2">
         {toolbar}
         <span aria-hidden className="mx-1 h-5 w-px bg-line" />
         <Button variant="quiet" size="sm" onClick={() => add({ type: 'note', text: '', color: 1 })}>
@@ -414,6 +418,12 @@ function Canvas({ board, toolbar }: { board: Brainstorm<'board'>; toolbar: React
             role="toolbar"
             aria-label="Selected item"
           >
+            {current.type === 'entry' && current.entryId && (
+              // Same as double-clicking the card, for touch screens.
+              <Button variant="quiet" size="sm" onClick={() => showInPanel(current.entryId!)}>
+                <PanelRight className="size-4" /> Show entry
+              </Button>
+            )}
             {current.type !== 'entry' && (
               <Button
                 variant="quiet"
@@ -486,7 +496,9 @@ function Canvas({ board, toolbar }: { board: Brainstorm<'board'>; toolbar: React
         >
           {nodes.length === 0 && (
             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-8 text-center text-muted">
-              Double-click anywhere to add a note, or bring in someone from the codex.
+              {touch
+                ? 'Tap Note to add one, or bring in someone from the codex.'
+                : 'Double-click anywhere to add a note, or bring in someone from the codex.'}
             </div>
           )}
           <ReactFlow

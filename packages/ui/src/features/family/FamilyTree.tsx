@@ -5,6 +5,7 @@ import { assetUrl } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/Button';
 import { Portrait } from '@/components/ui/Portrait';
+import { usePinchZoom } from '@/lib/usePinchZoom';
 
 const PAD = 40;
 
@@ -44,6 +45,8 @@ export function FamilyTree({
     ro.observe(el);
     return () => ro.disconnect();
   }, [layout]);
+  // Two fingers pinch to zoom on touch screens.
+  usePinchZoom(box, (f) => setManual((m) => Math.min(1.6, Math.max(0.4, (m ?? fit) * f))));
   const at = new Map(layout.nodes.map((n) => [n.id, n]));
   const W = layout.width + PAD * 2;
   const H = layout.height + PAD * 2;
@@ -124,7 +127,13 @@ export function FamilyTree({
           <Plus className="size-3.5" />
         </Button>
       </div>
-      <div ref={box} className="h-full overflow-auto" role="tree" aria-label="Family tree">
+      <div
+        ref={box}
+        data-pan-zoom
+        className="h-full overflow-auto"
+        role="tree"
+        aria-label="Family tree"
+      >
         <div style={{ width: W * zoom, height: H * zoom }} className="mx-auto">
           <div
             className="relative origin-top-left"

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Dialog as D } from 'radix-ui';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useBackHandler } from '@/lib/back';
 import { Button } from './Button';
 
 export function Dialog({
@@ -24,6 +25,7 @@ export function Dialog({
   /** False: no close button, Escape or outside click; a footer button must be chosen. */
   dismissable?: boolean;
 }) {
+  useBackHandler(open && dismissable, () => onOpenChange(false));
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
@@ -42,12 +44,17 @@ export function Dialog({
                 }
           }
           className={cn(
-            'dialog-content fixed top-1/2 left-1/2 z-50 max-h-[85vh] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2',
-            'flex flex-col rounded-panel border bg-raised shadow-pop',
+            'dialog-content fixed z-50 flex flex-col border bg-raised shadow-pop',
+            // Desktop and tablets: centred card.
+            'sm:top-1/2 sm:left-1/2 sm:max-h-[85dvh] sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-panel',
             width,
+            // Phones: a sheet along the bottom, full width.
+            'max-sm:inset-x-0 max-sm:bottom-0 max-sm:w-auto! max-sm:max-h-[var(--wb-sheet-max-height)] max-sm:rounded-t-sheet max-sm:border-x-0 max-sm:border-b-0 max-sm:safe-bottom',
+            // Phones on their side: all the height there is.
+            'short:max-h-[calc(100dvh-1rem)] max-sm:short:max-h-dvh',
           )}
         >
-          <div className="flex items-start justify-between gap-4 px-6 pt-5">
+          <div className="flex items-start justify-between gap-4 px-6 pt-5 max-sm:px-4 max-sm:pt-4 short:pt-3">
             <div>
               <D.Title className="font-heading text-xl font-medium">{title}</D.Title>
               {description ? (
@@ -64,8 +71,16 @@ export function Dialog({
               </D.Close>
             )}
           </div>
-          {children && <div className="min-h-0 overflow-y-auto px-6 py-4">{children}</div>}
-          {footer && <div className="flex justify-end gap-2 border-t px-6 py-3">{footer}</div>}
+          {children && (
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-6 py-4 max-sm:px-4 short:py-2">
+              {children}
+            </div>
+          )}
+          {footer && (
+            <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t px-6 py-3 max-sm:px-4 short:py-2">
+              {footer}
+            </div>
+          )}
         </D.Content>
       </D.Portal>
     </D.Root>

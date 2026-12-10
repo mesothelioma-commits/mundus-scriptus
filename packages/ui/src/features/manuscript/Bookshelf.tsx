@@ -74,19 +74,21 @@ export function Bookshelf() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-6xl px-10 py-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-10 py-10">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-heading text-display font-medium tracking-tight">Books</h1>
+            <h1 className="font-heading text-2xl sm:text-display font-medium tracking-tight">
+              Books
+            </h1>
             <p className="mt-1 text-sm text-muted">
               {books.length === 1 ? 'One book' : `${books.length} books`} in this world.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {lastBook && sceneId && (
-              <Button onClick={() => openScene(sceneId)}>
+              <Button onClick={() => openScene(sceneId)} className="max-w-full min-w-0">
                 Continue writing
-                <span className="font-normal opacity-80">
+                <span className="min-w-0 truncate font-normal opacity-80 max-sm:hidden">
                   · {lastBook.title}, {labels.scene.get(sceneId) ?? 'last scene'}
                 </span>
                 <ArrowRight className="size-4" />
@@ -183,7 +185,7 @@ function BookCard({
             <img src={cover} alt="" className="size-full object-cover" />
           ) : (
             // No cover yet: a plain typeset one, so the shelf still reads as books.
-            <span className="flex size-full flex-col items-center justify-between border-[6px] border-double border-line px-4 py-8 text-center">
+            <span className="flex size-full flex-col items-center justify-between border-[6px] border-double border-line px-4 py-5 sm:py-8 text-center">
               <span className="font-ui text-xs tracking-[0.2em] text-muted uppercase">
                 {book.details.seriesName.trim() || ' '}
               </span>
@@ -207,7 +209,7 @@ function BookCard({
           <button
             type="button"
             onClick={onDetails}
-            className="absolute right-2 bottom-2 hidden items-center gap-1 rounded-control border bg-raised px-2 py-1 text-xs text-muted shadow-pop group-hover:flex hover:text-ink"
+            className="absolute right-2 bottom-2 hidden items-center gap-1 rounded-control border bg-raised px-2 py-1 text-xs text-muted shadow-pop group-hover:flex hover:text-ink touch:flex"
           >
             <ImagePlus className="size-3.5" />
             Add cover

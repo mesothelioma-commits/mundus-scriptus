@@ -42,6 +42,7 @@ import { Portrait } from '@/components/ui/Portrait';
 import { toastError } from '@/components/ui/Toast';
 import { EntryDetail } from '@/features/codex/EntryDetail';
 import { useEntryDraft } from '@/features/codex/useEntryDraft';
+import { SidePane } from '@/components/ui/SidePane';
 
 export function SettlementTool() {
   const { settlementId, openSettlement, openTool } = useUi();
@@ -60,12 +61,12 @@ export function SettlementTool() {
   }
 
   return (
-    <div className="h-full overflow-y-auto px-10 py-8">
+    <div className="h-full overflow-y-auto px-4 sm:px-10 py-5 sm:py-8">
       <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
         <ArrowLeft className="size-4" /> Tools
       </Button>
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <h1 className="text-display">Settlements</h1>
+      <div className="mt-2 flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2">
+        <h1 className="text-2xl sm:text-display">Settlements</h1>
         <Button onClick={() => setCreating(true)} disabled={!list.data?.settlementType}>
           <Plus className="size-4" /> New settlement
         </Button>
@@ -231,11 +232,11 @@ function Workspace({ id, genre, onBack }: { id: string; genre: Genre; onBack: ()
   return (
     <div className="flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b bg-surface px-8 pt-3">
+        <header className="border-b bg-surface px-4 sm:px-8 pt-3">
           <Button variant="quiet" size="sm" onClick={onBack}>
             <ArrowLeft className="size-4" /> Settlements
           </Button>
-          <h1 className="mt-1 text-display">{data.settlement.name}</h1>
+          <h1 className="mt-1 text-2xl sm:text-display">{data.settlement.name}</h1>
           <div className="text-sm text-muted">
             {pop === null
               ? 'Population unknown'
@@ -282,7 +283,7 @@ function Workspace({ id, genre, onBack }: { id: string; genre: Genre; onBack: ()
           {tab === 'trade' && <Trade data={data} />}
           {tab === 'details' && <EntryDetail id={data.settlement.id} />}
           {tab === 'check' && (
-            <div className="mx-auto max-w-[48rem] px-8 py-6">
+            <div className="mx-auto max-w-[48rem] px-4 sm:px-8 py-6">
               <p className="mb-4 text-muted">
                 Things readers or players might notice are missing. Ignore any that don’t fit your
                 world.
@@ -310,8 +311,12 @@ function Workspace({ id, genre, onBack }: { id: string; genre: Genre; onBack: ()
         </div>
       </div>
       {selected && (
-        <aside
-          aria-label="Selected place"
+        <SidePane
+          open
+          onOpenChange={(o) => !o && setSelected(null)}
+          ownHeader
+          title="Selected place"
+          ariaLabel="Selected place"
           className="flex w-[26rem] shrink-0 flex-col border-l bg-panel"
         >
           <div className="flex justify-end border-b px-2 py-1.5">
@@ -327,7 +332,7 @@ function Workspace({ id, genre, onBack }: { id: string; genre: Genre; onBack: ()
           <div className="min-h-0 flex-1 overflow-y-auto">
             <EntryDetail key={selected} id={selected} compact onDeleted={() => setSelected(null)} />
           </div>
-        </aside>
+        </SidePane>
       )}
     </div>
   );
@@ -361,7 +366,7 @@ function Overview({ data }: { data: SettlementDetail }) {
   );
 
   return (
-    <div className="mx-auto max-w-[52rem] space-y-8 px-8 py-6">
+    <div className="mx-auto max-w-[52rem] space-y-8 px-4 sm:px-8 py-6">
       <section className="grid grid-cols-3 gap-4">
         <FieldRow
           label="Population"
@@ -487,7 +492,7 @@ function People({ data }: { data: SettlementDetail }) {
   const change = (gid: string, patch: Partial<PopulationGroup>) =>
     save(groups.map((g) => (g.id === gid ? { ...g, ...patch } : g)));
   return (
-    <div className="mx-auto max-w-[44rem] px-8 py-6">
+    <div className="mx-auto max-w-[44rem] px-4 sm:px-8 py-6">
       <h2 className="text-xl">Who lives here</h2>
       <p className="mb-4 text-sm text-muted">
         Peoples, species, classes or castes, by share of the population.
@@ -538,7 +543,7 @@ function People({ data }: { data: SettlementDetail }) {
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-center justify-between">
+      <div className="mt-3 flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-2">
         <Button
           variant="secondary"
           size="sm"
@@ -580,7 +585,7 @@ function Districts({
   const childrenOf = (pid: string) => inside.filter((e) => e.parentId === pid);
 
   return (
-    <div className="mx-auto max-w-[48rem] px-8 py-6">
+    <div className="mx-auto max-w-[48rem] px-4 sm:px-8 py-6">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <p className="mr-auto text-muted">
           Districts, and the inns, temples, shops and landmarks inside them. Each is a codex entry
@@ -796,7 +801,7 @@ function Services({ settlement, genre }: { settlement: Entry; genre: Genre }) {
   const typical = pop !== null ? typicalBusinesses(genre, pop) : [];
 
   return (
-    <div className="mx-auto grid max-w-[60rem] grid-cols-[1fr_20rem] gap-8 px-8 py-6">
+    <div className="mx-auto grid max-w-[60rem] grid-cols-[1fr_20rem] gap-8 px-4 sm:px-8 py-6">
       <section>
         <h2 className="text-xl">What it has</h2>
         <p className="mb-3 text-sm text-muted">
@@ -886,7 +891,7 @@ function Trade({ data }: { data: SettlementDetail }) {
     );
   }
   return (
-    <div className="mx-auto max-w-[52rem] space-y-8 px-8 py-6">
+    <div className="mx-auto max-w-[52rem] space-y-8 px-4 sm:px-8 py-6">
       <section>
         <h2 className="mb-2 text-xl">Prices here</h2>
         <div className="overflow-x-auto rounded-card border bg-surface">

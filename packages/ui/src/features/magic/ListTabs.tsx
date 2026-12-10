@@ -84,8 +84,8 @@ export function SourcesTab({ draft }: { draft: Draft }) {
   const list = useListField<MagicSource>(draft, 'sources');
   const add = () => list.add({ name: 'New source', kind: 'Innate', description: '', supply: '' });
   return (
-    <div className="mx-auto max-w-[52rem] px-8 py-6">
-      <div className="mb-4 flex items-start justify-between gap-4">
+    <div className="mx-auto max-w-[52rem] px-4 sm:px-8 py-6">
+      <div className="mb-4 flex items-start justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2">
         <p className="max-w-[36rem] text-muted">
           Where the power is drawn from. A system can have one source or several competing ones.
         </p>
@@ -184,8 +184,8 @@ export function RulesTab({ draft }: { draft: Draft }) {
   const add = (kind: RuleKind = 'Law') =>
     list.add({ kind, title: '', statement: '', consequence: '' });
   return (
-    <div className="mx-auto max-w-[52rem] px-8 py-6">
-      <div className="mb-4 flex items-start justify-between gap-4">
+    <div className="mx-auto max-w-[52rem] px-4 sm:px-8 py-6">
+      <div className="mb-4 flex items-start justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2">
         <p className="max-w-[36rem] text-muted">
           The rules readers can count on. Clear rules let characters solve problems cleverly;
           breaking them should hurt.

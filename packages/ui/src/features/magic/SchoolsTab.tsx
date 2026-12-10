@@ -182,7 +182,7 @@ export function SchoolsTab({
 
   return (
     <div className="flex h-full min-h-[32rem] flex-col">
-      <div className="flex items-center gap-3 border-b px-6 py-2 text-sm">
+      <div className="flex items-center gap-3 border-b px-6 max-sm:px-3 py-2 text-sm">
         <Button size="sm" onClick={() => setAdding(true)}>
           <Plus className="size-3.5" /> Add school
         </Button>
@@ -244,7 +244,7 @@ export function SchoolsTab({
 
       {/* The same information as a list, for keyboards and screen readers */}
       <section
-        className="max-h-[14rem] overflow-y-auto border-t px-6 py-3"
+        className="max-h-[14rem] overflow-y-auto border-t px-6 max-sm:px-3 py-3"
         aria-label="Schools and relationships"
       >
         <div className="grid grid-cols-2 gap-6 text-sm">

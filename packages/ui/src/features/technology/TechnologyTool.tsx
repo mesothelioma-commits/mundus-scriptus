@@ -56,6 +56,7 @@ import { FieldRow, Input, Select } from '@/components/ui/Field';
 import { toastError } from '@/components/ui/Toast';
 import { EntryDetail } from '@/features/codex/EntryDetail';
 import { DateInput } from '@/features/timeline/DateInput';
+import { SidePane } from '@/components/ui/SidePane';
 
 type Tab = 'tree' | 'eras-view' | 'holders' | 'eras' | 'check';
 
@@ -117,19 +118,19 @@ export function TechnologyTool() {
   return (
     <div className="flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b bg-surface px-8 pt-3">
+        <header className="border-b bg-surface px-4 sm:px-8 pt-3">
           <Button variant="quiet" size="sm" onClick={() => openTool(null)}>
             <ArrowLeft className="size-4" /> Tools
           </Button>
-          <div className="mt-1 flex items-center justify-between gap-4">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-4 max-sm:gap-2">
             <div>
-              <h1 className="text-display">Technology</h1>
+              <h1 className="text-2xl sm:text-display">Technology</h1>
               <div className="text-sm text-muted">
                 {techs.length === 1 ? '1 technology' : `${techs.length} technologies`} across{' '}
                 {eras.length} eras
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {techs.length > 0 && (
                 <Button variant="secondary" onClick={addStarter} disabled={starter.isPending}>
                   <Sprout className="size-4" /> Add example tree
@@ -194,7 +195,7 @@ export function TechnologyTool() {
                 <ErasEditor key={eras.map((e) => e.id).join()} eras={eras} techs={techs} />
               )}
               {tab === 'check' && (
-                <div className="mx-auto w-full max-w-[48rem] px-8 py-6">
+                <div className="mx-auto w-full max-w-[48rem] px-4 sm:px-8 py-6">
                   <p className="mb-4 text-muted">
                     Anachronisms and contradictions in the tree. Some may be deliberate, like a lost
                     art that survives in one place.
@@ -230,8 +231,12 @@ export function TechnologyTool() {
       </div>
 
       {selected && (
-        <aside
-          aria-label="Selected technology"
+        <SidePane
+          open
+          onOpenChange={(o) => !o && select(null)}
+          ownHeader
+          title="Selected technology"
+          ariaLabel="Selected technology"
           className="flex w-[27rem] shrink-0 flex-col border-l bg-panel"
         >
           <div className="flex justify-end border-b px-2 py-1.5">
@@ -249,7 +254,7 @@ export function TechnologyTool() {
             />
             <EntryDetail key={selected} id={selected} compact onDeleted={() => select(null)} />
           </div>
-        </aside>
+        </SidePane>
       )}
 
       <NewTechDialog open={creating} onOpenChange={setCreating} eras={eras} onCreated={select} />
@@ -456,7 +461,7 @@ function TechTree({
 
   return (
     <div className="flex min-h-[30rem] flex-1 flex-col">
-      <div className="border-b px-6 py-2 text-sm text-muted">
+      <div className="border-b px-6 max-sm:px-3 py-2 text-sm text-muted">
         Arrows point from a technology to what it makes possible. Drag from the dot on the right of
         one technology to another to say the second needs the first. Click an arrow to remove it.
       </div>
@@ -483,7 +488,7 @@ function TechTree({
       {/* The same tree as text, for keyboards and screen readers */}
       <section
         aria-label="Technologies and what they need"
-        className="max-h-[12rem] overflow-y-auto border-t px-6 py-3"
+        className="max-h-[12rem] overflow-y-auto border-t px-6 max-sm:px-3 py-3"
       >
         <ul className="columns-2 gap-8 text-sm">
           {[...techs]
@@ -578,7 +583,7 @@ function ByEra({
   ].filter((c) => c.id !== 'none' || c.items.length > 0);
 
   return (
-    <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto px-8 py-6">
+    <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto px-4 sm:px-8 py-6">
       {columns.map((c, i) => (
         <section key={c.id} aria-label={c.name} className="flex w-[13rem] shrink-0 flex-col">
           <h2 className="mb-2 text-lg">
@@ -668,7 +673,7 @@ function Holders({
   };
 
   return (
-    <div className="px-8 py-6">
+    <div className="px-4 sm:px-8 py-6">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <p className="mr-auto max-w-[40rem] text-muted">
           Which peoples, factions and places have each technology. A warning means they have it
@@ -799,7 +804,7 @@ function ErasEditor({ eras: initial, techs }: { eras: Era[]; techs: Entry[] }) {
   const used = (id: string) => techs.filter((t) => techData(t).eraId === id).length;
 
   return (
-    <div className="mx-auto w-full max-w-[44rem] px-8 py-6">
+    <div className="mx-auto w-full max-w-[44rem] px-4 sm:px-8 py-6">
       <p className="mb-4 text-muted">
         The ages of your world, oldest first. The order matters: the consistency check uses it to
         catch technologies placed in an earlier era than the things they need.

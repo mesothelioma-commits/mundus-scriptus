@@ -131,7 +131,7 @@ export function ConsistencyTab({
   onTab: (tab: 'overview' | 'sources' | 'rules' | 'schools' | 'abilities') => void;
 }) {
   return (
-    <div className="mx-auto max-w-[48rem] px-8 py-6">
+    <div className="mx-auto max-w-[48rem] px-4 sm:px-8 py-6">
       <p className="mb-5 text-muted">
         Gaps that often become plot holes. Not every gap is a problem: soft magic is meant to keep
         some secrets.
