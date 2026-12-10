@@ -7,6 +7,9 @@ import {
   type CreateWorldInput,
   type WorldHandle,
 } from '@wb/core';
+import { SessionStore } from './host/auth.js';
+import { ChangeLog } from './host/changes.js';
+import type { HostController } from './host/controller.js';
 
 export class NoWorldOpenError extends Error {
   constructor() {
@@ -16,18 +19,24 @@ export class NoWorldOpenError extends Error {
 }
 
 /**
- * Server-wide state: app settings and the currently open world. The desktop app has one
- * user and one open world; the future web version will hold one of these per session.
+ * Server-wide state: app settings and the currently open world. There is one user and one
+ * open world; the app's own window and any browsers on other devices (network hosting) share
+ * it, each through its own server.
  */
 export class AppState {
   readonly settings: SettingsStore;
+  readonly changes = new ChangeLog();
+  readonly sessions: SessionStore;
+  /** Network hosting, when this state belongs to an app that can host. */
+  host: HostController | null = null;
   private current: WorldHandle | null = null;
 
   constructor(
-    dataDir: string,
+    readonly dataDir: string,
     readonly worldsDir: string,
   ) {
     this.settings = new SettingsStore(dataDir);
+    this.sessions = new SessionStore(this.settings);
   }
 
   get world(): WorldHandle {

@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { FileArchive, FolderOpen, Info, X } from 'lucide-react';
+import { FileArchive, FolderOpen, Info, Network, X } from 'lucide-react';
 import type { CurrentWorld, Genre } from '@wb/core/shared';
-import { about, desktop, uploadArchive } from '@/lib/api';
+import { about, desktop, isRemote, uploadArchive } from '@/lib/api';
 import { AboutDialog } from '@/features/about/AboutDialog';
+import { NetworkView } from '@/features/network/NetworkView';
+import { Dialog } from '@/components/ui/Dialog';
 import { keys, useCreateWorld, useForgetWorld, useOpenWorld, useRecentWorlds } from '@/lib/queries';
 import { useUi } from '@/app/store';
 import { Button } from '@/components/ui/Button';
@@ -20,6 +22,7 @@ export function Welcome() {
   const qc = useQueryClient();
   const archiveInput = useRef<HTMLInputElement>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [networkOpen, setNetworkOpen] = useState(false);
   const [importing, setImporting] = useState(false);
 
   const importArchive = async (file: File) => {
@@ -55,7 +58,7 @@ export function Welcome() {
 
   return (
     <div className="min-h-full overflow-auto bg-bg">
-      <div className="mx-auto grid max-w-[64rem] grid-cols-[1fr_22rem] gap-16 px-10 py-20">
+      <div className="mx-auto grid max-w-[64rem] gap-16 px-6 py-12 md:grid-cols-[1fr_22rem] md:px-10 md:py-20">
         <section>
           <h1 className="text-hero tracking-tight" style={{ fontVariationSettings: '"opsz" 72' }}>
             Begin a world
@@ -92,9 +95,12 @@ export function Welcome() {
                     <div className="truncate font-heading text-md group-hover:text-accent">
                       {w.name}
                     </div>
-                    <div className="truncate text-xs text-muted" title={w.path}>
-                      {w.path}
-                    </div>
+                    {/* Other devices get an id here, not the folder. */}
+                    {!isRemote && (
+                      <div className="truncate text-xs text-muted" title={w.path}>
+                        {w.path}
+                      </div>
+                    )}
                   </button>
                   <Button
                     variant="quiet"
@@ -139,6 +145,28 @@ export function Welcome() {
             About Mundus Scriptus{about ? ` ${about.version}` : ''}
           </button>
           <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
+          {!isRemote && (
+            <>
+              <button
+                type="button"
+                onClick={() => setNetworkOpen(true)}
+                className="mt-2 flex items-center gap-1.5 text-xs text-muted hover:text-ink"
+              >
+                <Network className="size-3.5" />
+                Network sharing
+              </button>
+              <Dialog
+                open={networkOpen}
+                onOpenChange={setNetworkOpen}
+                title="Network sharing"
+                width="w-[52rem]"
+              >
+                <div className="-mx-6 -my-4 h-[70vh]">
+                  <NetworkView />
+                </div>
+              </Dialog>
+            </>
+          )}
         </aside>
       </div>
     </div>
@@ -223,7 +251,9 @@ function CreateWorldForm({
           {create.isPending ? 'Creating…' : 'Create world'}
         </Button>
         <span className="min-w-0 truncate text-xs text-muted" title={parentDir ?? worldsDir}>
-          Saved in {parentDir ?? worldsDir ?? 'your Documents folder'}
+          {isRemote
+            ? 'Saved on the computer sharing Mundus Scriptus'
+            : `Saved in ${parentDir ?? worldsDir ?? 'your Documents folder'}`}
         </span>
         {desktop && (
           <Button variant="quiet" size="sm" onClick={chooseFolder}>

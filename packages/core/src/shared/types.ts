@@ -63,6 +63,11 @@ export interface SceneMeta {
 export interface Scene extends SceneMeta {
   /** TipTap/ProseMirror document as JSON, or null for an empty scene. */
   content: unknown;
+  /**
+   * Fingerprint of `content`, from the server. A save that sends it back as `baseContentHash`
+   * is refused if the text was changed elsewhere (another device) in the meantime.
+   */
+  contentHash?: string;
 }
 
 /** A note on a passage of a scene. The passage carries a `comment` mark with the same id. */

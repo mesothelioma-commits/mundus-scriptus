@@ -7,8 +7,22 @@ import {
   updateChapterInput,
   updateSceneInput,
 } from '@wb/core';
+import { createHash } from 'node:crypto';
+import type { Scene } from '@wb/core';
+import { z } from 'zod';
 import type { App } from '../app.js';
 import { idParam } from '../app.js';
+
+const baseInput = z.object({ baseContentHash: z.string().max(100).optional() });
+
+/** A scene with a fingerprint of its text, which the page sends back when it saves. */
+export function withHash(scene: Scene): Scene {
+  const contentHash = createHash('sha256')
+    .update(JSON.stringify(scene.content ?? null))
+    .digest('base64url')
+    .slice(0, 22);
+  return { ...scene, contentHash };
+}
 
 export function manuscriptRoutes(app: App) {
   const m = () => app.state.world.manuscript;
@@ -49,14 +63,27 @@ export function manuscriptRoutes(app: App) {
     const input = createSceneInput.parse(req.body);
     return m().createScene(input.chapterId, input.title);
   });
-  app.get('/api/scenes/:id', async (req) => m().getScene(idParam(req)));
-  app.patch('/api/scenes/:id', async (req) => {
+  app.get('/api/scenes/:id', async (req) => withHash(m().getScene(idParam(req))));
+  app.patch('/api/scenes/:id', async (req, reply) => {
     const id = idParam(req);
     const input = updateSceneInput.parse(req.body);
+    // The text the page started from. If another device has saved different text since,
+    // refuse rather than overwrite it; the page asks the writer what to keep.
+    const { baseContentHash } = baseInput.parse(req.body);
+    if (baseContentHash && input.content !== undefined) {
+      const now = withHash(m().getScene(id));
+      if (now.contentHash !== baseContentHash) {
+        return reply.code(409).send({
+          error: 'scene_conflict',
+          message: 'This scene was changed on another device',
+          scene: now,
+        });
+      }
+    }
     const scene = m().updateScene(id, input);
     if (input.text !== undefined || input.content !== undefined)
       app.state.world.indexMentions([id]);
-    return scene;
+    return withHash(scene);
   });
   app.delete('/api/scenes/:id', async (req) => {
     m().deleteScene(idParam(req));

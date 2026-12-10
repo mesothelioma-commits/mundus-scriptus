@@ -51,5 +51,15 @@ if (process.platform === 'linux') {
     'chown -R pwuser:pwuser /build',
     `runuser -u pwuser -- bash -c '${testCommand.replace(/'/g, `'\\''`)}'`,
   ].join('\n');
-  run('docker', ['run', '--rm', '--ipc=host', '-v', `${repo}:/src:ro`, IMAGE, 'bash', '-c', script]);
+  run('docker', [
+    'run',
+    '--rm',
+    '--ipc=host',
+    '-v',
+    `${repo}:/src:ro`,
+    IMAGE,
+    'bash',
+    '-c',
+    script,
+  ]);
 }

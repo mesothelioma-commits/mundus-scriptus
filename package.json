@@ -14,6 +14,7 @@
     "dev": "pnpm --filter @wb/desktop dev",
     "build": "pnpm --filter @wb/ui build && pnpm --filter @wb/desktop build",
     "dist": "pnpm build && pnpm --filter @wb/desktop dist",
+    "build:host": "pnpm --filter @wb/ui build && pnpm --filter @wb/server build:cli",
     "dist:linux": "node packages/desktop/scripts/dist-linux.mjs",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",

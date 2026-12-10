@@ -4,13 +4,15 @@ import {
   ChevronDown,
   Info,
   Library,
+  LogOut,
+  Network,
   Map,
   Palette,
   PanelRight,
   Sparkles,
 } from 'lucide-react';
 import type { CurrentWorld } from '@wb/core/shared';
-import { desktop, downloadFile } from '@/lib/api';
+import { desktop, downloadFile, isRemote } from '@/lib/api';
 import { useCloseWorld, useRenameWorld } from '@/lib/queries';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +27,9 @@ import { MapsView } from '@/features/maps/MapsView';
 import { SettingsView } from '@/features/settings/SettingsView';
 import { ReferencePanel } from '@/features/reference/ReferencePanel';
 import { AboutDialog } from '@/features/about/AboutDialog';
+import { NetworkView } from '@/features/network/NetworkView';
+import { useHostStatus } from '@/features/network/host';
+import { useSignOut } from '@/features/session/SessionGate';
 import { StatusBar } from './StatusBar';
 import { useUi, type Area } from './store';
 
@@ -73,6 +78,18 @@ export function Shell({ current }: { current: CurrentWorld }) {
             >
               Appearance
             </NavButton>
+            {isRemote ? (
+              <SignOutButton />
+            ) : (
+              <NavButton
+                active={area === 'network'}
+                onClick={() => setArea('network')}
+                icon={<Network className="size-4" />}
+              >
+                Network
+                <SharedChip />
+              </NavButton>
+            )}
             <NavButton
               active={false}
               onClick={() => setAboutOpen(true)}
@@ -90,6 +107,7 @@ export function Shell({ current }: { current: CurrentWorld }) {
           {area === 'tools' && <ToolsView />}
           {area === 'maps' && <MapsView />}
           {area === 'settings' && <SettingsView />}
+          {area === 'network' && !isRemote && <NetworkView />}
         </main>
 
         {showPanel && <ReferencePanel worldId={current.world.id} />}
@@ -140,6 +158,30 @@ function NavButton({
       <span className={active ? 'text-accent' : ''}>{icon}</span>
       {children}
     </button>
+  );
+}
+
+/** Shown beside Network while other devices can use the app. */
+function SharedChip() {
+  const status = useHostStatus();
+  if (!status.data?.running) return null;
+  return (
+    <span className="ml-auto rounded-control bg-accent-soft px-1.5 text-xs font-medium text-accent">
+      {status.data.mode === 'internet' ? 'Internet' : 'Shared'}
+    </span>
+  );
+}
+
+function SignOutButton() {
+  const signOut = useSignOut();
+  return (
+    <NavButton
+      active={false}
+      onClick={() => void signOut().catch(toastError)}
+      icon={<LogOut className="size-4" />}
+    >
+      Sign out
+    </NavButton>
   );
 }
 

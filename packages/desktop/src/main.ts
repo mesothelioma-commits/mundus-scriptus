@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { createServer as createNetServer, type AddressInfo } from 'node:net';
 import path from 'node:path';
@@ -80,13 +81,18 @@ function portIsFree(port: number): Promise<boolean> {
 
 async function startServer() {
   const token = randomBytes(32).toString('hex');
+  const builtUi = path.join(__dirname, 'ui');
   server = await createServer({
     token,
     dataDir: dataDir(),
     worldsDir: worldsDir(),
     reopenLastWorld: true,
-    uiDir: devServerUrl ? undefined : path.join(__dirname, 'ui'),
+    uiDir: devServerUrl ? undefined : builtUi,
+    // Other devices get the built pages even in development (after a `pnpm build`).
+    remoteUiDir: existsSync(builtUi) ? builtUi : undefined,
     devOrigins: devServerUrl ? [new URL(devServerUrl).origin] : undefined,
+    // Network sharing stays as it was left (Offline unless turned on in Network settings).
+    restoreHosting: true,
   });
   const port = (await portIsFree(PREFERRED_PORT)) ? PREFERRED_PORT : 0;
   try {

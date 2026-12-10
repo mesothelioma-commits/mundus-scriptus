@@ -12,7 +12,8 @@ import {
   type SceneStatus,
 } from '@wb/core/shared';
 import { patch } from '@/lib/api';
-import { keys, useEntries, useScene } from '@/lib/queries';
+import { keys, useCurrentWorld, useEntries, useScene } from '@/lib/queries';
+import { RescuedTextBanner, SceneConflictDialog } from './SceneConflict';
 import { cn } from '@/lib/cn';
 import { Select, Textarea } from '@/components/ui/Field';
 import { toastError } from '@/components/ui/Toast';
@@ -93,7 +94,8 @@ function LoadedEditor({
     onUpdate: ({ editor: e }) => track(scene.id, countWords(sceneText(e))),
   });
 
-  const save = useAutosave(scene.id, editor, entity.onSaved);
+  const worldId = useCurrentWorld().data?.world.id ?? '';
+  const save = useAutosave(scene, worldId, editor, entity.onSaved);
   // Let copying from a draft save this scene first and then reload it.
   useEffect(() => useOpenScene.getState().register(scene.id, save.flush), [scene.id, save.flush]);
   // Let the comments panel reach this scene's text.
@@ -118,6 +120,13 @@ function LoadedEditor({
         />
       </div>
       {findOpen && <FindBar editor={editor} onClose={() => setFindOpen(false)} />}
+      <RescuedTextBanner scene={scene} worldId={worldId} bookId={book.id} editor={editor} />
+      <SceneConflictDialog
+        scene={scene}
+        bookId={book.id}
+        theirs={save.conflict}
+        overwrite={save.overwrite}
+      />
       <div
         className="min-h-0 flex-1 overflow-y-auto"
         onClick={(e) => e.target === e.currentTarget && editor.commands.focus('end')}

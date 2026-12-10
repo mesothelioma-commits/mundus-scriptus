@@ -26,7 +26,8 @@ export function AboutDialog({
 
   const copy = () => {
     const text = [APP_NAME, ...rows.map((r) => `${r.label}: ${r.value}`)].join('\n');
-    void navigator.clipboard.writeText(text).then(() => {
+    // No clipboard on plain-HTTP pages (another device on the home network).
+    void navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     });

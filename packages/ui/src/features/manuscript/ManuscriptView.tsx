@@ -17,6 +17,7 @@ const SAVE_LABEL: Record<SaveState, string> = {
   unsaved: 'Editing…',
   saving: 'Saving…',
   error: 'Couldn’t save. Retrying…',
+  conflict: 'Changed on another device',
 };
 
 /** The Manuscript area: the bookshelf, or the binder and editor for writing. */
@@ -79,7 +80,7 @@ function ManuscriptWorkspace() {
         <span className="flex items-center gap-1.5" data-testid="save-state">
           <span
             aria-hidden
-            className={`size-1.5 rounded-full ${saveState === 'saved' ? 'bg-success' : saveState === 'error' ? 'bg-danger' : 'bg-warning'}`}
+            className={`size-1.5 rounded-full ${saveState === 'saved' ? 'bg-success' : saveState === 'error' || saveState === 'conflict' ? 'bg-danger' : 'bg-warning'}`}
           />
           {SAVE_LABEL[saveState]}
         </span>

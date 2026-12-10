@@ -61,6 +61,7 @@ export function PrintPage() {
   const heads = params.get('heads') !== 'off';
   const recto = params.get('recto') === 'on';
   const withCover = params.get('cover') !== 'off';
+  const browserPrint = params.get('browserPrint') === 'on';
   const opening = ['small-caps', 'drop-cap', 'plain'].includes(params.get('opening') ?? '')
     ? params.get('opening')!
     : 'small-caps';
@@ -87,12 +88,17 @@ export function PrintPage() {
     // Wait for fonts and the cover picture, so the PDF never captures a half-loaded page.
     const images = Array.from(document.images).map((img) => img.decode().catch(() => undefined));
     void Promise.all([document.fonts.ready, ...images]).then(() => {
-      requestAnimationFrame(() => !cancelled && desktop?.printReady());
+      requestAnimationFrame(() => {
+        if (cancelled) return;
+        if (desktop) desktop.printReady();
+        // In a browser (another device), open its print dialog, where "Save as PDF" is.
+        else if (data && browserPrint) window.print();
+      });
     });
     return () => {
       cancelled = true;
     };
-  }, [data, error]);
+  }, [data, error, browserPrint]);
 
   if (error) return <p style={{ padding: '2rem' }}>{error}</p>;
   if (!data) return null;

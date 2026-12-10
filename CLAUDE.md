@@ -19,7 +19,11 @@ features, layout and commands.
 - **Never lose user data.** Schema changes go in a new migration appended to
   `packages/core/src/db/migrations.ts`; never edit or reorder old ones. Old worlds must open and
   upgrade (the app backs up a world before migrating; see `upgrade.test.ts`).
-- **No network, no accounts, no AI features** in the app itself.
+- **No AI features, no accounts, no outbound connections** in the app itself. It is offline by
+  default; it only listens on the network when the user turns on sharing (Network settings, or
+  the windowless `server/src/cli.ts`). Sharing is a second Fastify server on the same `AppState`
+  (`server/src/host`): password and session cookie, and browsers on other devices must never see
+  or choose paths on the host (`app.access === 'remote'`; see `routes/worlds.ts`).
 - **Every visual value is a theme token** (CSS variable in `tokens.css`). Components must not use
   raw colours or Tailwind's default palette, fonts or radii; a test enforces this.
 - Codex-based tools (magic, timelines, economy, factions, ...) store their records as codex entries
@@ -30,4 +34,7 @@ features, layout and commands.
 ## Before finishing a change
 
 Run `pnpm typecheck`, `pnpm lint` and `pnpm test`. For UI changes, run `pnpm dev` and try the
-feature in the app. `pnpm test:e2e` drives the real Electron app.
+feature in the app. `pnpm test:e2e` drives the real Electron app; `pnpm test:e2e:linux` does the
+same on Linux (in Docker on Windows). The UI also runs in plain browsers on other devices
+(`isRemote` in `ui/src/lib/api.ts`): no `window.wb`, and over plain HTTP no `crypto.randomUUID`
+(polyfilled) or `navigator.clipboard`.

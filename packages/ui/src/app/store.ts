@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type Area = 'manuscript' | 'codex' | 'tools' | 'maps' | 'settings';
+export type Area = 'manuscript' | 'codex' | 'tools' | 'maps' | 'settings' | 'network';
 /** How wide the writing page is: the whole window, wide, or a printed book's line length. */
 export type EditorWidth = 'full' | 'wide' | 'book';
 export type PanelTab = 'reference' | 'comments' | 'plan';

@@ -7,7 +7,7 @@ accounts, no cloud, no AI: everything stays in a folder on your computer.
 > Anthropic's Claude, working in [Claude Code](https://claude.com/claude-code). The person who
 > publishes this repository decided what the app should do, tested it and gave feedback, but did
 > not program any of it and does not claim to have. (The app itself contains no AI features and
-> never connects to the internet.) See [Change it with an AI](#change-it-with-an-ai) to adapt it
+> never connects anywhere by itself; it only listens on your network if you turn on sharing.) See [Change it with an AI](#change-it-with-an-ai) to adapt it
 > the same way.
 
 ![Writing a scene: the binder of chapters and scenes, the manuscript with character and place names underlined, and the codex panel listing everyone in the scene](docs/screenshots/writing.png)
@@ -49,6 +49,66 @@ If something goes wrong:
 Worlds go in `~/Documents/Mundus Scriptus` and settings in `~/.config/Mundus Scriptus`. Spelling
 is checked with US or UK English dictionaries that ship with the app (chosen from your system
 language), so nothing is downloaded.
+
+## Sharing on the network
+
+Mundus Scriptus can let your other devices (a laptop, a tablet, a phone) use it in their web
+browser while the computer with your worlds has it open. Your worlds stay on that computer; the
+other devices sign in with a password. The app never connects anywhere by itself, and it starts
+**Offline** until you change it.
+
+Open **Network** in the sidebar (or **Network sharing** on the start screen):
+
+1. Set a password.
+2. Choose who can use the app:
+   - **Offline**: only this computer (how it has always worked).
+   - **Home network**: devices on the same network, or on your own VPN such as Tailscale.
+     Devices with addresses outside private networks are turned away.
+   - **Internet**: any device that can reach this computer. This needs HTTPS. Mundus Scriptus
+     doesn't open ports on your router: forward the port yourself, or use a tunnel (Tailscale,
+     Cloudflare Tunnel) or a reverse proxy (tick "Behind a reverse proxy").
+3. On the other device, open the address shown (or scan the QR code) and sign in.
+
+You can switch between the three at any time; Offline cuts other devices off at once. The
+Network page lists signed-in devices and can sign them out. Changing the password signs every
+device out.
+
+- **HTTPS**: "Made on this computer" encrypts the connection with a certificate created by the
+  app. Browsers warn about it once, because nobody vouches for it; choose to continue. You can
+  also use your own certificate files.
+- **Firewall**: Windows asks the first time the app shares itself. On Linux, open the port
+  (47822 by default) in `ufw` or `firewalld`.
+- **Two devices at once**: both see the same open world, and changes on one appear on the other
+  within a few seconds. If both change the same scene, the second save is stopped and asks which
+  version to keep. The other version is saved as a backup draft of the book, so neither is lost.
+  If one device opens a different world, the other follows it.
+- Other devices never see or choose folders on the shared computer. Opening a folder, showing a
+  world's folder and network settings stay on the computer itself. PDF export opens the
+  browser's print dialog (choose "Save as PDF").
+- The app is laid out for a computer screen; it works on a tablet but is cramped on a phone.
+
+### Without a window (home server, NAS, Docker)
+
+`pnpm build:host` builds a version that shares the app with no window, for a computer nobody
+sits at. It needs Node 22.5 or later:
+
+```sh
+pnpm build:host
+MS_PASSWORD='a long password' node packages/server/dist/cli.cjs --data ~/mundus
+```
+
+Or with Docker:
+
+```sh
+docker build -t mundus-scriptus .
+docker run -d --name mundus --network host -v mundus-data:/data \
+  -e MS_PASSWORD='a long password' mundus-scriptus
+```
+
+`node packages/server/dist/cli.cjs --help` lists the options (mode, port, HTTPS, certificate
+files, reverse proxy), which can also be given as environment variables. Use `--network host` with
+Docker: with `-p` port mapping, Docker may show every browser as coming from its own private
+address, so home network mode couldn't turn away outside devices.
 
 ## Screenshots
 
@@ -159,7 +219,8 @@ packages/
 ```
 
 The UI talks to the server over HTTP with a per-launch token handed over by the preload script.
-The same server and UI can later run as a self-hosted web app.
+Network sharing runs a second server on the same data (`server/src/host`), where browsers sign
+in with a password and a session cookie; `server/src/cli.ts` runs that alone, with no window.
 
 Each world is a folder, `<Name>.world/`, with `world.sqlite` and an `assets/` folder. Copying
 the folder is a complete backup. New worlds go in `Documents/Mundus Scriptus` by default. When a
@@ -180,6 +241,7 @@ newer version of the app changes the database, it first saves a copy of the worl
 | `pnpm lint`           | ESLint                                                                                                    |
 | `pnpm build`          | Production build into `packages/desktop/dist`                                                             |
 | `pnpm dist`           | Windows installer in `packages/desktop/release`                                                           |
+| `pnpm build:host`     | The windowless network version: `packages/server/dist/cli.cjs` plus the pages in `packages/ui/dist`       |
 | `pnpm dist:linux`     | Linux AppImage, .deb, .rpm and .tar.gz in `packages/desktop/release` (on Windows, builds in Docker)       |
 
 The installer removes any older Mundus Scriptus before installing, wherever it was installed and

@@ -71,11 +71,14 @@ export function ExportBookDialog({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [choice, setChoice] = useState<VersionChoice>({ version: 'current', mix: {} });
   const [busy, setBusy] = useState(false);
-  const canPdf = !!desktop;
+  // The app prints PDFs itself; a browser on another device uses its own print dialog.
+  const canPdf = true;
   const manuscript = format === 'docx' && wordLayout === 'manuscript';
 
   const run = async () => {
     setBusy(true);
+    // Browsers only allow opening a tab straight from the click, before anything is awaited.
+    const printTab = format === 'pdf' && !desktop ? window.open('', '_blank') : null;
     try {
       // The author belongs to the book: keep it with the book's details.
       if (author.trim() !== d.author) {
@@ -118,13 +121,23 @@ export function ExportBookDialog({
           heads: runningHeads ? 'on' : 'off',
           recto: recto ? 'on' : 'off',
         }).toString();
-        const saved = await desktop!.exportPdf({ bookId: book.id, title: book.title, query });
+        if (!desktop) {
+          const params = new URLSearchParams(query);
+          params.set('book', book.id);
+          params.set('browserPrint', 'on');
+          if (printTab) printTab.location.href = `/print?${params.toString()}`;
+          else window.location.href = `/print?${params.toString()}`;
+          onOpenChange(false);
+          return;
+        }
+        const saved = await desktop.exportPdf({ bookId: book.id, title: book.title, query });
         if (saved) {
           toast(`Saved ${saved}`);
           onOpenChange(false);
         }
       }
     } catch (e) {
+      printTab?.close();
       toastError(e);
     } finally {
       setBusy(false);
@@ -178,7 +191,9 @@ export function ExportBookDialog({
                 [
                   'pdf',
                   'PDF',
-                  canPdf ? 'Typeset for print, or to share.' : 'Available in the desktop app.',
+                  desktop
+                    ? 'Typeset for print, or to share.'
+                    : 'Typeset for print. Opens the browser’s print dialog: choose Save as PDF.',
                 ],
                 ['docx', 'Word (.docx)', 'For agents, editors, or more editing.'],
               ] as const

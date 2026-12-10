@@ -12,6 +12,7 @@ export function Dialog({
   children,
   footer,
   width = 'w-[32rem]',
+  dismissable = true,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -20,12 +21,26 @@ export function Dialog({
   children?: ReactNode;
   footer?: ReactNode;
   width?: string;
+  /** False: no close button, Escape or outside click; a footer button must be chosen. */
+  dismissable?: boolean;
 }) {
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className="dialog-overlay fixed inset-0 z-40 bg-ink/30" />
         <D.Content
+          onEscapeKeyDown={dismissable ? undefined : (e) => e.preventDefault()}
+          onPointerDownOutside={dismissable ? undefined : (e) => e.preventDefault()}
+          // A dialog that interrupts typing must not put focus on a button: the next space
+          // or Enter would press it. Focus the dialog itself; choosing takes a click or Tab.
+          onOpenAutoFocus={
+            dismissable
+              ? undefined
+              : (e) => {
+                  e.preventDefault();
+                  (e.currentTarget as HTMLElement | null)?.focus();
+                }
+          }
           className={cn(
             'dialog-content fixed top-1/2 left-1/2 z-50 max-h-[85vh] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2',
             'flex flex-col rounded-panel border bg-raised shadow-pop',
@@ -41,11 +56,13 @@ export function Dialog({
                 <D.Description className="sr-only">{title}</D.Description>
               )}
             </div>
-            <D.Close asChild>
-              <Button variant="quiet" size="icon" aria-label="Close">
-                <X className="size-4" />
-              </Button>
-            </D.Close>
+            {dismissable && (
+              <D.Close asChild>
+                <Button variant="quiet" size="icon" aria-label="Close">
+                  <X className="size-4" />
+                </Button>
+              </D.Close>
+            )}
           </div>
           {children && <div className="min-h-0 overflow-y-auto px-6 py-4">{children}</div>}
           {footer && <div className="flex justify-end gap-2 border-t px-6 py-3">{footer}</div>}

@@ -1,6 +1,7 @@
 /**
- * Typed client for the local API. In the desktop app the preload script provides the
- * server address and session token; in the future web version the API is same-origin.
+ * Typed client for the app's API. In the desktop app the preload script provides the
+ * server address and session token. In a browser on another device (network sharing) the
+ * API is same-origin and the browser's sign-in cookie does the rest.
  */
 export interface DesktopBridge {
   pickFolder(opts?: { title?: string; defaultPath?: string }): Promise<string | null>;
@@ -34,21 +35,61 @@ declare global {
 
 const bridge: WbBridge = window.wb ?? { apiBase: '', token: '' };
 
+/** A browser on another device, using the app shared over the network. */
+export const isRemote = !window.wb;
+
 /** Native helpers, when running in the desktop app. */
 export const desktop: DesktopBridge | undefined = bridge.desktop;
 
 /** The app's version and the parts it is built on, when the desktop app reports them. */
 export const about: AboutInfo | undefined = bridge.about;
 
+/** This page, so the server can tell its changes from other devices'. */
+export const clientId = crypto.randomUUID();
+
+/**
+ * The world this page is showing. Sent with every call, so a page that hasn't yet noticed
+ * another device opened a different world can't write into it.
+ */
+let shownWorldId: string | null = null;
+export function setShownWorld(id: string | null) {
+  shownWorldId = id;
+}
+
+/** `unauthorized` (signed out on another device) and `world-changed`, for the app shell. */
+export const apiEvents = new EventTarget();
+
+const UNREACHABLE = isRemote
+  ? 'Cannot reach Mundus Scriptus. The computer sharing it may be off, or sharing was turned off.'
+  : 'Cannot reach the local server. Restart the app.';
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     message: string,
+    /** The whole error reply, for errors that carry more (a scene conflict has the scene). */
+    readonly data?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+function baseHeaders(): Record<string, string> {
+  return {
+    ...authHeader(),
+    'x-wb-client': clientId,
+    ...(shownWorldId ? { 'x-wb-world': shownWorldId } : {}),
+  };
+}
+
+function failed(res: Response, data: { error?: string; message?: string } | null, what: string) {
+  const code = data?.error ?? 'error';
+  if (res.status === 401 && isRemote) apiEvents.dispatchEvent(new Event('unauthorized'));
+  if (res.status === 409 && code === 'world_changed')
+    apiEvents.dispatchEvent(new Event('world-changed'));
+  return new ApiError(res.status, code, data?.message ?? `${what} (${res.status})`, data);
 }
 
 export async function api<T>(
@@ -61,21 +102,15 @@ export async function api<T>(
       method: init.method ?? (init.body === undefined ? 'GET' : 'POST'),
       headers: {
         ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
-        ...(bridge.token ? { authorization: `Bearer ${bridge.token}` } : {}),
+        ...baseHeaders(),
       },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    throw new ApiError(0, 'offline', 'Cannot reach the local server. Restart the app.');
+    throw new ApiError(0, 'offline', UNREACHABLE);
   }
   const data = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      data?.error ?? 'error',
-      data?.message ?? `Request failed (${res.status})`,
-    );
-  }
+  if (!res.ok) throw failed(res, data, 'Request failed');
   return data as T;
 }
 
@@ -83,18 +118,11 @@ export async function api<T>(
 export async function downloadFile(path: string, fallbackName: string): Promise<void> {
   let res: Response;
   try {
-    res = await fetch(`${bridge.apiBase}/api${path}`, { headers: authHeader() });
+    res = await fetch(`${bridge.apiBase}/api${path}`, { headers: baseHeaders() });
   } catch {
-    throw new ApiError(0, 'offline', 'Cannot reach the local server. Restart the app.');
+    throw new ApiError(0, 'offline', UNREACHABLE);
   }
-  if (!res.ok) {
-    const data = await res.json().catch(() => null);
-    throw new ApiError(
-      res.status,
-      data?.error ?? 'error',
-      data?.message ?? `Export failed (${res.status})`,
-    );
-  }
+  if (!res.ok) throw failed(res, await res.json().catch(() => null), 'Export failed');
   const disposition = res.headers.get('content-disposition') ?? '';
   const star = disposition.match(/filename\*=UTF-8''([^;]+)/);
   const plain = disposition.match(/filename="([^"]+)"/);
@@ -109,18 +137,18 @@ export async function downloadFile(path: string, fallbackName: string): Promise<
 
 /** Upload raw bytes (a world archive). */
 export async function uploadArchive<T>(path: string, file: File): Promise<T> {
-  const res = await fetch(`${bridge.apiBase}/api${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/zip', ...authHeader() },
-    body: file,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${bridge.apiBase}/api${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/zip', ...baseHeaders() },
+      body: file,
+    });
+  } catch {
+    throw new ApiError(0, 'offline', UNREACHABLE);
+  }
   const data = await res.json().catch(() => null);
-  if (!res.ok)
-    throw new ApiError(
-      res.status,
-      data?.error ?? 'error',
-      data?.message ?? `Import failed (${res.status})`,
-    );
+  if (!res.ok) throw failed(res, data, 'Import failed');
   return data as T;
 }
 
@@ -128,10 +156,14 @@ function authHeader(): Record<string, string> {
   return bridge.token ? { authorization: `Bearer ${bridge.token}` } : {};
 }
 
-/** URL for a world image. <img> can't send headers, so the token rides in the query string. */
+/**
+ * URL for a world image. <img> can't send headers, so in the app's own window the token rides
+ * in the query string; other devices' browsers send their sign-in cookie anyway.
+ */
 export function assetUrl(name: string | null | undefined): string | null {
   if (!name) return null;
-  return `${bridge.apiBase}/api/assets/${encodeURIComponent(name)}?t=${encodeURIComponent(bridge.token)}`;
+  const url = `${bridge.apiBase}/api/assets/${encodeURIComponent(name)}`;
+  return bridge.token ? `${url}?t=${encodeURIComponent(bridge.token)}` : url;
 }
 
 /** Read an image file, optionally scaling it down, and store it in the world. */

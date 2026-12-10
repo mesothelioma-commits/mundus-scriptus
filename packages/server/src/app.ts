@@ -3,7 +3,13 @@ import { ConflictError, NotFoundError } from '@wb/core';
 import { ZodError, z } from 'zod';
 import { NoWorldOpenError, type AppState } from './state.js';
 
-export type App = FastifyInstance & { state: AppState };
+/**
+ * `local`: the app's own window on this computer (bearer token). `remote`: browsers on other
+ * devices (password and session cookie), which never see or choose paths on this computer.
+ */
+export type Access = 'local' | 'remote';
+
+export type App = FastifyInstance & { state: AppState; access: Access; secure: boolean };
 
 const idSchema = z.object({ id: z.string().min(1) });
 export const idParam = (req: FastifyRequest) => idSchema.parse(req.params).id;

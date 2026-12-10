@@ -1,10 +1,24 @@
-import { PRESET_THEMES, updateAppearanceInput } from '@wb/core';
+import { PRESET_THEMES, updateAppearanceInput, type AppSettings } from '@wb/core';
 import type { App } from '../app.js';
 
 export function settingsRoutes(app: App) {
   const { settings } = app.state;
+  const remote = app.access === 'remote';
 
-  app.get('/api/settings', async () => ({ settings: settings.get(), presets: PRESET_THEMES }));
+  /**
+   * Settings as pages see them: never the network setup (the password hash and signed-in
+   * devices have their own local-only calls), and no folder paths for other devices.
+   */
+  const visible = (s: AppSettings) => ({
+    appearance: s.appearance,
+    recentWorlds: remote ? [] : s.recentWorlds,
+    lastWorldPath: remote ? null : s.lastWorldPath,
+  });
+
+  app.get('/api/settings', async () => ({
+    settings: visible(settings.get()),
+    presets: PRESET_THEMES,
+  }));
 
   app.patch('/api/settings/appearance', async (req) => {
     const patch = updateAppearanceInput.parse(req.body);
@@ -16,6 +30,6 @@ export function settingsRoutes(app: App) {
         .filter((t) => !PRESET_THEMES.some((p) => p.id === t.id))
         .map((t) => ({ ...t, builtIn: false }));
     });
-    return { settings: next, presets: PRESET_THEMES };
+    return { settings: visible(next), presets: PRESET_THEMES };
   });
 }
