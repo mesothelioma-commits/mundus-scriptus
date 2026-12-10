@@ -6,9 +6,10 @@ accounts, no cloud, no AI: everything stays in a folder on your computer.
 > **This app is AI-generated.** All of its code, tests and documentation were written by an AI,
 > Anthropic's Claude, working in [Claude Code](https://claude.com/claude-code). The person who
 > publishes this repository decided what the app should do, tested it and gave feedback, but did
-> not program any of it and does not claim to have. (The app itself contains no AI features and
-> never connects anywhere by itself; it only listens on your network if you turn on sharing.) See [Change it with an AI](#change-it-with-an-ai) to adapt it
-> the same way.
+> not write any of the code and takes no credit for any of the programming. (The app itself
+> contains no AI features and never connects anywhere by itself; it only listens on your network
+> if you turn on sharing.) See [Change it with an AI](#change-it-with-an-ai) to adapt it the same
+> way.
 
 ![Writing a scene: the binder of chapters and scenes, the manuscript with character and place names underlined, and the codex panel listing everyone in the scene](docs/screenshots/writing.png)
 
